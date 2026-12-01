@@ -30,3 +30,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# banco local do portal (no servidor fica fora do public_html)
+portal-dados/

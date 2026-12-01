@@ -6,3 +6,4 @@ Disallow: /academy/login
 Disallow: /academy/demo
 
 Sitemap: https://sindicolab.com.br/sitemap.xml
+Sitemap: https://sindicolab.com.br/portal/sitemap.xml

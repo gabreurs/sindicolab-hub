@@ -32,9 +32,9 @@
   RewriteRule ^colunistas/?$ /portal/colunistas [R=301,L]
   RewriteRule ^quero1sindico/?$ https://quero1sindico.com/ [R=301,L]
   # Qualquer endereço /portal... que não seja arquivo real (as imagens em
-  # /portal/*.jpg continuam servidas) abre o Portal novo.
+  # /portal/*.jpg continuam servidas) abre o Portal, que é PHP (pasta _portal).
   RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteRule ^portal(/.*)?$ /portal-app/index.html [L]
+  RewriteRule ^portal(/.*)?$ /_portal/index.php [L,QSA]
 
   # Só arquivos reais são servidos diretamente. Pastas também precisam
   # cair no SPA, pois /portal compartilha o nome com a pasta de imagens.

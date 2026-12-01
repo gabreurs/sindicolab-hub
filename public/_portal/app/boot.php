@@ -1,0 +1,162 @@
+<?php
+// Portal SíndicoLab: núcleo (configuração, banco, utilitários).
+// O banco é um SQLite FORA do public_html (/home/<conta>/portal-dados), para não sumir em nenhum envio de arquivos.
+declare(strict_types=1);
+
+const SITE = 'https://sindicolab.com.br';
+const NOME = 'Portal SíndicoLab';
+const SUBSTACK = 'https://substack.com/@sindicolab';
+const YOUTUBE = 'https://www.youtube.com/@SindicoLab/videos';
+const INSTAGRAM = 'https://instagram.com/sindicolab';
+const LINKEDIN = 'https://linkedin.com/company/sindicolab';
+const WHATSAPP = '5511960841033';
+const POR_PAGINA = 19;
+
+function pasta_dados(): string {
+    $env = getenv('PORTAL_DADOS');
+    if ($env) return rtrim($env, '/\\');
+    $raiz = rtrim($_SERVER['DOCUMENT_ROOT'] ?? dirname(__DIR__, 2), '/\\');
+    return dirname($raiz) . DIRECTORY_SEPARATOR . 'portal-dados';
+}
+
+function db(): PDO {
+    static $pdo = null;
+    if ($pdo) return $pdo;
+    $dir = pasta_dados();
+    if (!is_dir($dir)) @mkdir($dir, 0750, true);
+    $pdo = new PDO('sqlite:' . $dir . DIRECTORY_SEPARATOR . 'portal.db', null, null, [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ]);
+    $pdo->exec('pragma busy_timeout = 4000; pragma journal_mode = wal; pragma foreign_keys = on; pragma synchronous = normal;');
+    $pdo->exec(file_get_contents(__DIR__ . '/esquema.sql'));
+    semear($pdo);
+    return $pdo;
+}
+
+function config(string $k, ?string $padrao = null): ?string {
+    $v = q1('select v from config where k = ?', [$k]);
+    return $v['v'] ?? $padrao;
+}
+
+/** Primeira vez: carrega as matérias que estavam no Supabase (semente.json) e os anúncios que já estavam no ar. */
+function semear(PDO $pdo): void {
+    if ($pdo->query("select 1 from config where k = 'semeado'")->fetch()) return;
+    $s = json_decode(file_get_contents(__DIR__ . '/semente.json'), true);
+    $pdo->beginTransaction();
+    try {
+        $agora = date('c');
+        foreach ($s['categorias'] as $i => $c) {
+            $pdo->prepare('insert into categorias (slug, nome, cor, ordem) values (?, ?, ?, ?)')->execute([$c['slug'], $c['nome'], $c['cor'], $i]);
+        }
+        foreach ($s['autores'] as $a) {
+            $pdo->prepare('insert into autores (slug, nome) values (?, ?)')->execute([$a['slug'], $a['nome']]);
+        }
+        $cat = $pdo->query('select slug, id from categorias')->fetchAll(PDO::FETCH_KEY_PAIR);
+        $aut = $pdo->query('select slug, id from autores')->fetchAll(PDO::FETCH_KEY_PAIR);
+        $ins = $pdo->prepare('insert into artigos (slug, titulo, resumo, html, capa, capa_alt, categoria_id, autor_id, estado, publicado_em, atualizado_em, seo_titulo, seo_desc, origem, views_importadas, destaque)
+            values (?, ?, ?, ?, ?, ?, ?, ?, \'publicado\', ?, ?, ?, ?, ?, ?, ?)');
+        foreach ($s['artigos'] as $a) {
+            $quando = $a['publicado_em'] ? date('c', strtotime($a['publicado_em'])) : $agora;
+            $ins->execute([$a['slug'], $a['titulo'], $a['resumo'], $a['html'], $a['capa'], $a['capa_alt'], $cat[$a['categoria']] ?? null, $aut[$a['autor']] ?? null,
+                $quando, $quando, $a['seo_titulo'], $a['seo_desc'], $a['origem'], $a['views_importadas'], $a['destaque'] ?? 0]);
+        }
+        require_once __DIR__ . '/anuncios.php';
+        semear_anuncios($pdo);
+        $pdo->prepare("insert into config (k, v) values ('semeado', ?)")->execute([$agora]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+}
+
+function q(string $sql, array $p = []): array { $st = db()->prepare($sql); $st->execute($p); return $st->fetchAll(); }
+function q1(string $sql, array $p = []): ?array { $st = db()->prepare($sql); $st->execute($p); $r = $st->fetch(); return $r ?: null; }
+function run(string $sql, array $p = []): int { $st = db()->prepare($sql); $st->execute($p); return $st->rowCount(); }
+
+function e(?string $v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+function hoje(): string { return (new DateTimeImmutable('now', new DateTimeZone('America/Sao_Paulo')))->format('Y-m-d'); }
+
+const MESES = ['', 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const MESES_C = ['', 'jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+
+function dt(?string $iso): ?DateTimeImmutable {
+    if (!$iso) return null;
+    try { return (new DateTimeImmutable($iso))->setTimezone(new DateTimeZone('America/Sao_Paulo')); } catch (Throwable) { return null; }
+}
+function data_longa(?string $iso): string { $d = dt($iso); return $d ? $d->format('j') . ' de ' . MESES[(int)$d->format('n')] . ' de ' . $d->format('Y') : ''; }
+function data_curta(?string $iso): string { $d = dt($iso); return $d ? $d->format('d') . ' ' . MESES_C[(int)$d->format('n')] . ' ' . $d->format('Y') : ''; }
+function hoje_extenso(): string {
+    $d = new DateTimeImmutable('now', new DateTimeZone('America/Sao_Paulo'));
+    return ucfirst(DIAS[(int)$d->format('w')]) . ', ' . $d->format('j') . ' de ' . MESES[(int)$d->format('n')] . ' de ' . $d->format('Y');
+}
+/** "há 3 h", "ontem", "24 nov 2026". */
+function quando(?string $iso): string {
+    $d = dt($iso); if (!$d) return '';
+    $s = time() - $d->getTimestamp();
+    if ($s < 0) return data_curta($iso);
+    if ($s < 3600) return 'há ' . max(1, intdiv($s, 60)) . ' min';
+    if ($s < 86400) return 'há ' . intdiv($s, 3600) . ' h';
+    if ($s < 172800) return 'ontem';
+    if ($s < 7 * 86400) return 'há ' . intdiv($s, 86400) . ' dias';
+    return data_curta($iso);
+}
+function minutos_leitura(string $html): int {
+    $palavras = preg_split('/\s+/u', trim(html_entity_decode(strip_tags($html), ENT_QUOTES, 'UTF-8')), -1, PREG_SPLIT_NO_EMPTY);
+    return max(1, (int)round(count($palavras) / 200));
+}
+
+function wa(string $msg): string { return 'https://wa.me/' . WHATSAPP . '?text=' . rawurlencode($msg); }
+
+function ic(string $id, string $cls = 'ic'): string { return '<svg class="' . $cls . '" aria-hidden="true"><use href="#i-' . $id . '"/></svg>'; }
+
+/** Endereço de versão dos arquivos estáticos (o servidor guarda CSS/JS por 1 ano). */
+function v(string $arq): string {
+    $f = dirname(__DIR__) . '/assets/' . $arq;
+    return '/_portal/assets/' . $arq . '?v=' . (is_file($f) ? substr(md5_file($f), 0, 8) : '0');
+}
+
+/** Limpeza do HTML das matérias: só tags de texto; iframes só do YouTube/Vimeo. */
+function limpar_html(string $html): string {
+    if (trim($html) === '') return '';
+    $doc = new DOMDocument();
+    libxml_use_internal_errors(true);
+    $doc->loadHTML('<?xml encoding="utf-8"?><div id="r">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+    libxml_clear_errors();
+    $ok = ['p', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'a', 'blockquote', 'figure', 'figcaption', 'img', 'br', 'hr', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'iframe', 'div', 'span', 'sup', 'sub'];
+    $xp = new DOMXPath($doc);
+    foreach (iterator_to_array($xp->query('//*[@id="r"]//*')) as $n) {
+        /** @var DOMElement $n */
+        $tag = strtolower($n->nodeName);
+        if (!in_array($tag, $ok, true)) { $n->parentNode?->removeChild($n); continue; }
+        foreach (iterator_to_array($n->attributes) as $at) {
+            $an = strtolower($at->name);
+            $keep = ['a' => ['href', 'title'], 'img' => ['src', 'alt', 'width', 'height'], 'iframe' => ['src', 'title', 'allow'], 'td' => ['colspan', 'rowspan'], 'th' => ['colspan', 'rowspan']][$tag] ?? [];
+            if (!in_array($an, $keep, true) || preg_match('/^\s*javascript:/i', $at->value)) $n->removeAttribute($at->name);
+        }
+        if ($tag === 'iframe') {
+            if (!preg_match('#^https://(www\.)?(youtube\.com|youtube-nocookie\.com|player\.vimeo\.com)/#', $n->getAttribute('src'))) { $n->parentNode?->removeChild($n); continue; }
+            $n->setAttribute('loading', 'lazy'); $n->setAttribute('allowfullscreen', '');
+        }
+        if ($tag === 'img') { $n->setAttribute('loading', 'lazy'); $n->setAttribute('decoding', 'async'); }
+        if ($tag === 'a' && preg_match('#^https?://#', $n->getAttribute('href')) && !str_starts_with($n->getAttribute('href'), SITE)) {
+            $n->setAttribute('target', '_blank'); $n->setAttribute('rel', 'noopener');
+        }
+    }
+    $r = $doc->getElementById('r');
+    $out = '';
+    foreach ($r->childNodes as $c) $out .= $doc->saveHTML($c);
+    return $out;
+}
+
+function nao_encontrado(): never {
+    http_response_code(404);
+    require __DIR__ . '/paginas/404.php';
+    exit;
+}
+function redirecionar(string $para, int $cod = 301): never {
+    header('Location: ' . $para, true, $cod);
+    exit;
+}
