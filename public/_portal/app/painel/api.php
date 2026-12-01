@@ -1,0 +1,392 @@
+<?php
+// Painel: API em JSON. Tudo é POST para /portal/painel/api com {"acao": "...", ...}; a imagem vai em multipart (?acao=imagem).
+// Proteções: só aceita pedido do próprio site (Origin/Referer) com o cabeçalho X-Painel, e cada ação confere o papel.
+declare(strict_types=1);
+
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/../anuncios.php';
+
+header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store');
+
+function sai(array $r, int $cod = 200): never { http_response_code($cod); echo json_encode($r, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit; }
+function erro(string $msg, int $cod = 400): never { sai(['erro' => $msg], $cod); }
+function exige(string ...$papeis): array { $u = eu(); if (!$u) erro('Sua sessão acabou. Entre de novo.', 401); if (!pode(...$papeis)) erro('Seu acesso não permite isso.', 403); return $u; }
+
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') erro('Método não permitido.', 405);
+$origem = $_SERVER['HTTP_ORIGIN'] ?? $_SERVER['HTTP_REFERER'] ?? '';
+if (parse_url($origem, PHP_URL_HOST) !== preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? '') || ($_SERVER['HTTP_X_PAINEL'] ?? '') !== '1') erro('Pedido recusado.', 403);
+
+$acao = (string)($_GET['acao'] ?? '');
+$in = [];
+if ($acao !== 'imagem') {
+    $in = json_decode((string)file_get_contents('php://input'), true);
+    if (!is_array($in)) erro('Pedido inválido.');
+    $acao = (string)($in['acao'] ?? '');
+}
+$s = fn(string $k, string $p = '') => trim((string)($in[$k] ?? $p));
+$agora = date('c');
+
+/* ---------- utilitários ---------- */
+function slug_de(string $t): string {
+    $t = mb_strtolower(trim($t));
+    $t = str_replace(['á', 'à', 'â', 'ã', 'ä', 'é', 'è', 'ê', 'ë', 'í', 'ì', 'î', 'ï', 'ó', 'ò', 'ô', 'õ', 'ö', 'ú', 'ù', 'û', 'ü', 'ç', 'ñ', 'º', 'ª'],
+        ['a', 'a', 'a', 'a', 'a', 'e', 'e', 'e', 'e', 'i', 'i', 'i', 'i', 'o', 'o', 'o', 'o', 'o', 'u', 'u', 'u', 'u', 'c', 'n', 'o', 'a'], $t);
+    $t = preg_replace('/[^a-z0-9]+/', '-', $t);
+    return trim(substr(trim($t, '-'), 0, 90), '-');
+}
+function dia_iso(?string $v): ?string { return $v && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : null; }
+function nota(mixed $v): ?int { return is_numeric($v) ? max(0, min(100, (int)$v)) : null; }
+function campos_artigo(array $a): array {
+    return array_intersect_key($a, array_flip(['titulo', 'resumo', 'html', 'slug', 'capa', 'capa_alt', 'categoria_id', 'autor_id', 'estado', 'publicado_em', 'seo_titulo', 'seo_desc', 'frase', 'sinonimos', 'destaque']));
+}
+
+switch ($acao) {
+
+/* ---------- entrada ---------- */
+case 'eu':
+    $u = eu();
+    $primeiro = !$u && precisa_primeiro_acesso();
+    if ($primeiro) codigo_ativacao(); // cria o arquivo com o código (fora do public_html) para o Studio entregar
+    sai(['eu' => $u, 'primeiro' => $primeiro, 'papeis' => PAPEIS]);
+
+case 'entrar':
+    $email = strtolower($s('email'));
+    if (bloqueado($email)) erro('Muitas tentativas. Espere 15 minutos e tente de novo.', 429);
+    $u = q1('select id, senha from usuarios where email = ? and ativo = 1', [$email]);
+    if (!$u || !$u['senha'] || !password_verify($s('senha'), $u['senha'])) { anotar_tentativa($email); usleep(400000); erro('E-mail ou senha não conferem.', 401); }
+    if (password_needs_rehash($u['senha'], PASSWORD_DEFAULT)) run('update usuarios set senha = ? where id = ?', [password_hash($s('senha'), PASSWORD_DEFAULT), $u['id']]);
+    abrir_sessao((int)$u['id']);
+    sai(['ok' => 1]);
+
+case 'sair':
+    fechar_sessao();
+    sai(['ok' => 1]);
+
+case 'primeiro':
+    if (!precisa_primeiro_acesso()) erro('O primeiro acesso já foi feito.', 403);
+    if (bloqueado('primeiro')) erro('Muitas tentativas. Espere 15 minutos.', 429);
+    if (strtoupper(str_replace(' ', '', $s('codigo'))) !== codigo_ativacao()) { anotar_tentativa('primeiro'); erro('Código de ativação não confere.', 401); }
+    $email = strtolower($s('email'));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) erro('E-mail inválido.');
+    if ($e = senha_ok($s('senha'))) erro($e);
+    if ($s('nome') === '') erro('Diga seu nome.');
+    run('insert into usuarios (nome, email, papel, senha, criado) values (?, ?, ?, ?, ?)', [$s('nome'), $email, 'admin', password_hash($s('senha'), PASSWORD_DEFAULT), $agora]);
+    @unlink(arquivo_ativacao());
+    abrir_sessao((int)db()->lastInsertId());
+    sai(['ok' => 1]);
+
+case 'convite':
+    $c = convite($s('token'));
+    sai(['convite' => $c ? ['nome' => $c['nome'], 'email' => $c['email']] : null]);
+
+case 'convite_aceitar':
+    $c = convite($s('token'));
+    if (!$c) erro('Este link expirou ou já foi usado. Peça um novo a quem te convidou.', 410);
+    if ($e = senha_ok($s('senha'))) erro($e);
+    run('update usuarios set senha = ? where id = ?', [password_hash($s('senha'), PASSWORD_DEFAULT), $c['id']]);
+    run('delete from convites where usuario_id = ?', [$c['id']]);
+    run('delete from sessoes where usuario_id = ?', [$c['id']]);
+    abrir_sessao((int)$c['id']);
+    sai(['ok' => 1]);
+
+/* ---------- início ---------- */
+case 'resumo':
+    exige('editor', 'redacao', 'midia');
+    $desde = (new DateTimeImmutable('-6 days'))->format('Y-m-d');
+    $cont = fn(string $onde, array $p = []) => (int)q1("select count(*) n from artigos where $onde", $p)['n'];
+    $dias = [];
+    for ($i = 6; $i >= 0; $i--) $dias[(new DateTimeImmutable("-$i days"))->format('Y-m-d')] = ['exib' => 0, 'cliq' => 0, 'leit' => 0];
+    foreach (q('select dia, sum(exib) e, sum(cliq) c from dias where dia >= ? and pos <> ? group by dia', [$desde, 'apoiadores']) as $l) if (isset($dias[$l['dia']])) { $dias[$l['dia']]['exib'] = (int)$l['e']; $dias[$l['dia']]['cliq'] = (int)$l['c']; }
+    foreach (q('select dia, sum(n) n from leituras where dia >= ? group by dia', [$desde]) as $l) if (isset($dias[$l['dia']])) $dias[$l['dia']]['leit'] = (int)$l['n'];
+    $mais = q("select a.id, a.titulo, a.slug, sum(l.n) n from leituras l join artigos a on a.id = l.artigo_id where l.dia >= ? group by a.id order by n desc limit 5", [$desde]);
+    sai([
+        'publicadas' => $cont("estado = 'publicado' and publicado_em <= ?", [$agora]),
+        'agendadas' => $cont("estado = 'publicado' and publicado_em > ?", [$agora]),
+        'rascunhos' => $cont("estado = 'rascunho'"),
+        'exemplos' => $cont("estado = 'publicado' and origem = 'exemplo'"),
+        'banners' => count(array_unique(array_merge(...array_map(fn($l) => array_column($l, 'i'), inventario()['pos'] ?: [[]])))),
+        'dias' => $dias, 'mais_lidas' => $mais,
+        'recentes' => q("select id, titulo, estado, atualizado_em, publicado_em from artigos where estado <> 'lixeira' order by coalesce(atualizado_em, publicado_em) desc limit 6"),
+    ]);
+
+/* ---------- matérias ---------- */
+case 'artigos':
+    exige('editor', 'redacao');
+    $f = $s('filtro', 'todas');
+    $onde = ["a.estado <> 'lixeira'"]; $p = [];
+    if ($f === 'publicadas') { $onde[] = "a.estado = 'publicado' and a.publicado_em <= ?"; $p[] = $agora; }
+    if ($f === 'agendadas') { $onde[] = "a.estado = 'publicado' and a.publicado_em > ?"; $p[] = $agora; }
+    if ($f === 'rascunhos') $onde[] = "a.estado = 'rascunho'";
+    if ($f === 'exemplos') $onde[] = "a.origem = 'exemplo'";
+    if ($f === 'lixeira') $onde = ["a.estado = 'lixeira'"];
+    if ($cat = (int)($in['categoria'] ?? 0)) { $onde[] = 'a.categoria_id = ?'; $p[] = $cat; }
+    if (($b = mb_strtolower($s('q'))) !== '') { $onde[] = 'lower(a.titulo) like ?'; $p[] = '%' . $b . '%'; }
+    $l = q('select a.id, a.titulo, a.slug, a.estado, a.origem, a.publicado_em, a.atualizado_em, a.destaque, a.seo_nota, a.leitura_nota, a.capa, c.nome cat, c.cor, u.nome autor
+        from artigos a left join categorias c on c.id = a.categoria_id left join autores u on u.id = a.autor_id where ' . implode(' and ', $onde) . '
+        order by coalesce(a.publicado_em, a.atualizado_em) desc limit 300', $p);
+    $n = q("select sum(estado <> 'lixeira') todas, sum(estado = 'publicado' and publicado_em <= ?) publicadas, sum(estado = 'publicado' and publicado_em > ?) agendadas,
+        sum(estado = 'rascunho') rascunhos, sum(origem = 'exemplo' and estado <> 'lixeira') exemplos, sum(estado = 'lixeira') lixeira from artigos", [$agora, $agora])[0];
+    sai(['artigos' => $l, 'contagem' => array_map('intval', $n), 'agora' => $agora]);
+
+case 'artigo':
+    exige('editor', 'redacao');
+    $id = (int)($in['id'] ?? 0);
+    $a = $id ? q1('select * from artigos where id = ?', [$id]) : null;
+    if ($id && !$a) erro('Matéria não encontrada.', 404);
+    // frases-chave já usadas em outras matérias (o editor avisa quando repete)
+    $frases = [];
+    foreach (q("select id, titulo, frase from artigos where frase <> '' and estado <> 'lixeira' and id <> ?", [$id]) as $l) $frases[mb_strtolower($l['frase'])][] = $l['titulo'];
+    sai([
+        'artigo' => $a,
+        'categorias' => q('select id, slug, nome, cor from categorias where ativa = 1 order by ordem'),
+        'autores' => q('select id, slug, nome from autores order by nome'),
+        'revisoes' => $id ? q('select id, quando, por, tipo from revisoes where artigo_id = ? order by id desc limit 30', [$id]) : [],
+        'frases' => $frases, 'agora' => $agora,
+    ]);
+
+case 'artigo_salvar':
+    $u = exige('editor', 'redacao');
+    $id = (int)($in['id'] ?? 0);
+    $velho = $id ? q1('select * from artigos where id = ?', [$id]) : null;
+    if ($id && !$velho) erro('Matéria não encontrada.', 404);
+    $titulo = $s('titulo');
+    if ($titulo === '') erro('A matéria precisa de título.');
+    $slug = slug_de($s('slug') ?: $titulo);
+    if ($slug === '') erro('Endereço inválido.');
+    if (q1('select 1 from artigos where slug = ? and id <> ?', [$slug, $id])) erro('Já existe outra matéria com este endereço. Mude o endereço.');
+    $para = $s('estado', 'rascunho'); // rascunho | publicado
+    if (!in_array($para, ['rascunho', 'publicado'], true)) erro('Estado inválido.');
+    $quando = $s('publicado_em');
+    $quando = $quando ? date('c', strtotime($quando) ?: time()) : ($velho['publicado_em'] ?? null);
+    if ($para === 'publicado' && !$quando) $quando = $agora;
+    $autor = (int)($in['autor_id'] ?? 0) ?: null;
+    if (!$autor && $s('autor_nome') !== '') {
+        $as = slug_de($s('autor_nome'));
+        run('insert or ignore into autores (slug, nome) values (?, ?)', [$as, $s('autor_nome')]);
+        $autor = (int)q1('select id from autores where slug = ?', [$as])['id'];
+    }
+    $html = limpar_html((string)($in['html'] ?? ''));
+    $sin = array_values(array_filter(array_map('trim', (array)($in['sinonimos'] ?? [])), 'strlen'));
+    $dados = [
+        'titulo' => $titulo, 'resumo' => $s('resumo'), 'html' => $html, 'slug' => $slug, 'capa' => $s('capa') ?: null, 'capa_alt' => $s('capa_alt'),
+        'categoria_id' => (int)($in['categoria_id'] ?? 0) ?: null, 'autor_id' => $autor, 'estado' => $para, 'publicado_em' => $quando,
+        'seo_titulo' => $s('seo_titulo') ?: null, 'seo_desc' => $s('seo_desc') ?: null, 'frase' => $s('frase'), 'sinonimos' => json_encode($sin, JSON_UNESCAPED_UNICODE),
+        'destaque' => !empty($in['destaque']) ? 1 : 0, 'seo_nota' => nota($in['seo_nota'] ?? null), 'leitura_nota' => nota($in['leitura_nota'] ?? null),
+        'atualizado_em' => $agora, 'por' => $u['nome'],
+    ];
+    $pdo = db(); $pdo->beginTransaction();
+    try {
+        if ($velho) {
+            $sets = implode(', ', array_map(fn($k) => "$k = ?", array_keys($dados)));
+            run("update artigos set $sets where id = ?", [...array_values($dados), $id]);
+            // endereço mudou numa matéria que já estava no ar: o antigo leva para o novo
+            if ($velho['slug'] !== $slug && $velho['estado'] === 'publicado') {
+                run('insert or replace into desvios (de, para, quando) values (?, ?, ?)', ['/portal/noticia/' . $velho['slug'], '/portal/noticia/' . $slug, $agora]);
+                run('update desvios set para = ? where para = ?', ['/portal/noticia/' . $slug, '/portal/noticia/' . $velho['slug']]);
+            }
+        } else {
+            $dados['origem'] = 'painel';
+            run('insert into artigos (' . implode(', ', array_keys($dados)) . ') values (' . implode(', ', array_fill(0, count($dados), '?')) . ')', array_values($dados));
+            $id = (int)$pdo->lastInsertId();
+        }
+        if ($dados['destaque']) run('update artigos set destaque = 0 where id <> ?', [$id]);
+        run('insert into revisoes (artigo_id, quando, por, tipo, dados) values (?, ?, ?, ?, ?)', [$id, $agora, $u['nome'], $para === 'publicado' ? 'publicou' : 'salvou', json_encode(campos_artigo($dados), JSON_UNESCAPED_UNICODE)]);
+        run('delete from revisoes where artigo_id = ? and id not in (select id from revisoes where artigo_id = ? order by id desc limit 30)', [$id, $id]);
+        $pdo->commit();
+    } catch (Throwable $e) { $pdo->rollBack(); throw $e; }
+    sai(['ok' => 1, 'id' => $id, 'slug' => $slug, 'estado' => $para, 'publicado_em' => $quando, 'url' => '/portal/noticia/' . $slug]);
+
+case 'artigos_estado':
+    $u = exige('editor', 'redacao');
+    $para = $s('para');
+    if (!in_array($para, ['lixeira', 'rascunho', 'publicado'], true)) erro('Estado inválido.');
+    $ids = array_values(array_filter(array_map('intval', (array)($in['ids'] ?? []))));
+    if (!$ids) erro('Nenhuma matéria escolhida.');
+    foreach ($ids as $i) {
+        $a = q1('select publicado_em from artigos where id = ?', [$i]);
+        if (!$a) continue;
+        run('update artigos set estado = ?, atualizado_em = ?, publicado_em = ?, por = ? where id = ?', [$para, $agora, $para === 'publicado' ? ($a['publicado_em'] ?: $agora) : $a['publicado_em'], $u['nome'], $i]);
+        run('insert into revisoes (artigo_id, quando, por, tipo, dados) values (?, ?, ?, ?, ?)', [$i, $agora, $u['nome'], $para === 'lixeira' ? 'lixeira' : ($para === 'publicado' ? 'publicou' : 'despublicou'), '{}']);
+    }
+    sai(['ok' => 1, 'n' => count($ids)]);
+
+case 'revisao':
+    exige('editor', 'redacao');
+    $r = q1('select * from revisoes where id = ?', [(int)($in['id'] ?? 0)]);
+    if (!$r) erro('Versão não encontrada.', 404);
+    sai(['revisao' => $r]);
+
+/* ---------- imagens ----------
+   O firewall do servidor (cPanel da SíndicoLab) recusa envio binário (multipart ou octet-stream) com erro 406.
+   Por isso a imagem vem em base64 dentro do JSON (imagem64). O multipart (imagem) fica para servidores sem esse bloqueio. */
+case 'imagem':
+case 'imagem64':
+    exige('editor', 'redacao', 'midia');
+    if ($acao === 'imagem') {
+        $f = $_FILES['arquivo'] ?? null;
+        if (!$f || $f['error'] !== UPLOAD_ERR_OK) erro('A imagem não chegou. Tente de novo.');
+        $bin = (string)file_get_contents($f['tmp_name']);
+    } else {
+        $bin = base64_decode(preg_replace('#^data:[^,]+,#', '', (string)($in['dados'] ?? '')), true);
+        if ($bin === false || $bin === '') erro('A imagem não chegou. Tente de novo.');
+    }
+    if (strlen($bin) > 8 * 1024 * 1024) erro('A imagem passa de 8 MB.');
+    $info = @getimagesizefromstring($bin);
+    $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp', 'image/gif' => 'gif'][$info['mime'] ?? ''] ?? null;
+    if (!$info || !$ext) erro('Envie JPG, PNG, WebP ou GIF.');
+    $sub = date('Y') . '/' . date('m');
+    $dir = pasta_dados() . '/midia/' . $sub;
+    if (!is_dir($dir)) mkdir($dir, 0750, true);
+    $nome = bin2hex(random_bytes(10)) . '.' . $ext;
+    if (file_put_contents("$dir/$nome", $bin) === false) erro('Não foi possível guardar a imagem.', 500);
+    @chmod("$dir/$nome", 0640);
+    sai(['url' => "/portal/m/$sub/$nome", 'w' => (int)$info[0], 'h' => (int)$info[1]]);
+
+/* ---------- banners ---------- */
+case 'midia':
+    exige('editor', 'midia');
+    $desde = (new DateTimeImmutable('-29 days'))->format('Y-m-d');
+    $num = [];
+    foreach (q('select peca_id, sum(exib) e, sum(cliq) c from dias where dia >= ? group by peca_id', [$desde]) as $l) $num[(int)$l['peca_id']] = ['exib' => (int)$l['e'], 'cliq' => (int)$l['c']];
+    $camps = q('select c.*, a.nome anunciante from campanhas c join anunciantes a on a.id = c.anunciante_id order by c.situacao, a.nome, c.inicio desc');
+    $pecas = q('select * from pecas order by id');
+    foreach ($camps as &$c) {
+        $c['pecas'] = array_values(array_map(function ($p) use ($num) {
+            $p['posicoes'] = json_decode($p['posicoes'], true) ?: []; $p['temas'] = json_decode($p['temas'] ?? '[]', true) ?: [];
+            if ($p['tipo'] === 'composta') $p['arte'] = json_decode($p['arte'], true);
+            return $p + ['n' => $num[(int)$p['id']] ?? ['exib' => 0, 'cliq' => 0]];
+        }, array_filter($pecas, fn($p) => (int)$p['campanha_id'] === (int)$c['id'])));
+    }
+    unset($c);
+    $pos = [];
+    foreach (POSICOES as $k => $v) $pos[$k] = $v + ['w' => FORMATOS[$v['formato']]['w'], 'h' => FORMATOS[$v['formato']]['h'], 'formato_nome' => FORMATOS[$v['formato']]['nome']];
+    sai(['campanhas' => $camps, 'anunciantes' => q('select * from anunciantes order by nome'), 'posicoes' => $pos,
+        'categorias' => q('select slug, nome from categorias where ativa = 1 order by ordem'), 'hoje' => hoje()]);
+
+case 'campanha_salvar':
+    $u = exige('editor', 'midia');
+    $nome_a = $s('anunciante');
+    if ($nome_a === '') erro('Diga o anunciante.');
+    run('insert or ignore into anunciantes (nome) values (?)', [$nome_a]);
+    $aid = (int)q1('select id from anunciantes where nome = ?', [$nome_a])['id'];
+    $ini = dia_iso($s('inicio')) ?? hoje();
+    $fim = dia_iso($s('fim'));
+    if ($fim && $fim < $ini) erro('O fim é antes do início.');
+    $peso = max(1, min(10, (int)($in['peso'] ?? 1)));
+    $dados = [$aid, $s('nome') ?: 'Campanha', $ini, $fim, $peso, !empty($in['exclusiva']) ? 1 : 0, in_array($s('situacao'), ['ativa', 'pausada', 'encerrada'], true) ? $s('situacao') : 'ativa'];
+    if ($id = (int)($in['id'] ?? 0)) run('update campanhas set anunciante_id = ?, nome = ?, inicio = ?, fim = ?, peso = ?, exclusiva = ?, situacao = ? where id = ?', [...$dados, $id]);
+    else { run('insert into campanhas (anunciante_id, nome, inicio, fim, peso, exclusiva, situacao, criado, por) values (?, ?, ?, ?, ?, ?, ?, ?, ?)', [...$dados, $agora, $u['nome']]); $id = (int)db()->lastInsertId(); }
+    sai(['ok' => 1, 'id' => $id]);
+
+case 'peca_salvar':
+    exige('editor', 'midia');
+    $cid = (int)($in['campanha_id'] ?? 0);
+    if (!q1('select 1 from campanhas where id = ?', [$cid])) erro('Campanha não encontrada.');
+    $pos = array_values(array_filter((array)($in['posicoes'] ?? []), fn($p) => isset(POSICOES[$p])));
+    if (!$pos) erro('Escolha pelo menos uma posição.');
+    $temas = array_values(array_filter(array_map('strval', (array)($in['temas'] ?? []))));
+    $link = $s('link');
+    if ($link !== '' && !preg_match('#^(https?://|/)#', $link)) $link = 'https://' . $link;
+    $id = (int)($in['id'] ?? 0);
+    $velha = $id ? q1('select * from pecas where id = ?', [$id]) : null;
+    $tipo = $velha['tipo'] ?? 'imagem';
+    $arte = $tipo === 'composta' ? $velha['arte'] : $s('arte');
+    if ($arte === '') erro('Envie a arte.');
+    $dados = [$cid, $s('nome') ?: 'Peça', $tipo, $arte, $s('arte_movel') ?: null, $link ?: null, (int)($in['w'] ?? 0), (int)($in['h'] ?? 0), json_encode($pos), json_encode($temas), in_array($s('situacao'), ['ativa', 'pausada'], true) ? $s('situacao') : 'ativa'];
+    if ($velha) run('update pecas set campanha_id = ?, nome = ?, tipo = ?, arte = ?, arte_movel = ?, link = ?, w = ?, h = ?, posicoes = ?, temas = ?, situacao = ? where id = ?', [...$dados, $id]);
+    else { run('insert into pecas (campanha_id, nome, tipo, arte, arte_movel, link, w, h, posicoes, temas, situacao) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', $dados); $id = (int)db()->lastInsertId(); }
+    sai(['ok' => 1, 'id' => $id]);
+
+case 'numeros':
+    exige('editor', 'midia');
+    $de = dia_iso($s('de')) ?? (new DateTimeImmutable('-29 days'))->format('Y-m-d');
+    $ate = dia_iso($s('ate')) ?? hoje();
+    $cid = (int)($in['campanha_id'] ?? 0);
+    $onde = 'd.dia between ? and ?'; $p = [$de, $ate];
+    if ($cid) { $onde .= ' and p.campanha_id = ?'; $p[] = $cid; }
+    sai([
+        'de' => $de, 'ate' => $ate,
+        'por_dia' => q("select d.dia, sum(d.exib) exib, sum(d.cliq) cliq from dias d join pecas p on p.id = d.peca_id where $onde group by d.dia order by d.dia", $p),
+        'por_peca' => q("select p.id, p.nome, d.pos, sum(d.exib) exib, sum(d.cliq) cliq from dias d join pecas p on p.id = d.peca_id where $onde group by p.id, d.pos order by exib desc", $p),
+        'por_aparelho' => q("select d.disp, sum(d.exib) exib, sum(d.cliq) cliq from dias d join pecas p on p.id = d.peca_id where $onde group by d.disp", $p),
+    ]);
+
+/* ---------- editorias e autores ---------- */
+case 'editorias':
+    exige('editor');
+    sai(['categorias' => q("select c.*, (select count(*) from artigos a where a.categoria_id = c.id and a.estado <> 'lixeira') n from categorias c order by ordem"),
+        'autores' => q("select u.*, (select count(*) from artigos a where a.autor_id = u.id and a.estado <> 'lixeira') n from autores u order by nome")]);
+
+case 'categoria_salvar':
+    exige('editor');
+    $nome = $s('nome');
+    if ($nome === '') erro('Diga o nome da editoria.');
+    $cor = preg_match('/^#[0-9a-f]{6}$/i', $s('cor')) ? $s('cor') : '#2f5bea';
+    if ($id = (int)($in['id'] ?? 0)) run('update categorias set nome = ?, cor = ?, ordem = ?, ativa = ? where id = ?', [$nome, $cor, (int)($in['ordem'] ?? 0), !empty($in['ativa']) ? 1 : 0, $id]);
+    else {
+        $slug = slug_de($nome);
+        if (q1('select 1 from categorias where slug = ?', [$slug])) erro('Já existe uma editoria com este nome.');
+        run('insert into categorias (slug, nome, cor, ordem) values (?, ?, ?, ?)', [$slug, $nome, $cor, (int)($in['ordem'] ?? 99)]);
+    }
+    sai(['ok' => 1]);
+
+case 'autor_salvar':
+    exige('editor');
+    $nome = $s('nome');
+    if ($nome === '') erro('Diga o nome.');
+    if ($id = (int)($in['id'] ?? 0)) run('update autores set nome = ?, papel = ?, bio = ?, colunista = ? where id = ?', [$nome, $s('papel') ?: null, $s('bio') ?: null, !empty($in['colunista']) ? 1 : 0, $id]);
+    else {
+        $slug = slug_de($nome);
+        if (q1('select 1 from autores where slug = ?', [$slug])) erro('Já existe um autor com este nome.');
+        run('insert into autores (slug, nome, papel, bio, colunista) values (?, ?, ?, ?, ?)', [$slug, $nome, $s('papel') ?: null, $s('bio') ?: null, !empty($in['colunista']) ? 1 : 0]);
+    }
+    sai(['ok' => 1]);
+
+/* ---------- equipe ---------- */
+case 'equipe':
+    exige();
+    sai(['usuarios' => q('select u.id, u.nome, u.email, u.papel, u.ativo, u.criado, u.ultimo, (u.senha is not null) ativado,
+        exists(select 1 from convites c where c.usuario_id = u.id and c.expira > ?) convite from usuarios u order by u.ativo desc, u.nome', [time()]), 'papeis' => PAPEIS]);
+
+case 'usuario_salvar':
+    $quem = exige();
+    $papel = $s('papel');
+    if (!isset(PAPEIS[$papel])) erro('Papel inválido.');
+    $email = strtolower($s('email'));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) erro('E-mail inválido.');
+    if ($s('nome') === '') erro('Diga o nome.');
+    if ($id = (int)($in['id'] ?? 0)) {
+        if ($id === (int)$quem['id'] && $papel !== 'admin') erro('Você não pode tirar o seu próprio acesso de administrador.');
+        run('update usuarios set nome = ?, email = ?, papel = ? where id = ?', [$s('nome'), $email, $papel, $id]);
+        sai(['ok' => 1]);
+    }
+    if (q1('select 1 from usuarios where email = ?', [$email])) erro('Este e-mail já está na equipe.');
+    run('insert into usuarios (nome, email, papel, criado) values (?, ?, ?, ?)', [$s('nome'), $email, $papel, $agora]);
+    sai(['ok' => 1, 'link' => novo_convite((int)db()->lastInsertId())]);
+
+case 'usuario_link':
+    exige();
+    $id = (int)($in['id'] ?? 0);
+    if (!q1('select 1 from usuarios where id = ? and ativo = 1', [$id])) erro('Pessoa não encontrada.');
+    sai(['link' => novo_convite($id)]);
+
+case 'usuario_ativo':
+    $quem = exige();
+    $id = (int)($in['id'] ?? 0);
+    if ($id === (int)$quem['id']) erro('Você não pode desativar a si mesmo.');
+    run('update usuarios set ativo = ? where id = ?', [!empty($in['ativo']) ? 1 : 0, $id]);
+    if (empty($in['ativo'])) run('delete from sessoes where usuario_id = ?', [$id]);
+    sai(['ok' => 1]);
+
+case 'senha_trocar':
+    $u = exige('editor', 'redacao', 'midia');
+    $atual = q1('select senha from usuarios where id = ?', [$u['id']]);
+    if (!password_verify($s('atual'), (string)$atual['senha'])) erro('A senha atual não confere.');
+    if ($e = senha_ok($s('nova'))) erro($e);
+    run('update usuarios set senha = ? where id = ?', [password_hash($s('nova'), PASSWORD_DEFAULT), $u['id']]);
+    sai(['ok' => 1]);
+
+default:
+    erro('Ação desconhecida.', 404);
+}

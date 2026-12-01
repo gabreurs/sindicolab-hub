@@ -58,3 +58,20 @@ npm run build
 php -S localhost:4320 -t dist scripts/servidor-local.php
 ```
 O banco local fica em `./portal-dados/`, que está no `.gitignore`.
+
+## Painel (/portal/painel)
+- O código fica em `painel-src/` (React + Tiptap) e é compilado por `npm run build:painel` (esbuild) em `public/_portal/assets/painel.js`. O `npm run build` já roda isso antes.
+- O servidor fica em `public/_portal/app/painel/`:
+  - `auth.php`: entrada, sessão, papéis e convites;
+  - `api.php`: API em JSON;
+  - `casca.php`: a página base do painel.
+- A análise de SEO e de leitura (`painel-src/analise`) é a mesma do portal da UC.
+- **Primeiro acesso:** enquanto ninguém tem conta, o painel pede o código que está em `portal-dados/ativacao.txt`, fora do public_html. Quem usar o código vira admin, e o arquivo é apagado.
+- **Equipe:** o painel não envia e-mail. O convite é um link de 7 dias, que se copia e manda pelo WhatsApp.
+- **Papéis:**
+  - `admin`: tudo;
+  - `editor`: matérias, editorias e banners;
+  - `redacao`: só matérias;
+  - `midia`: banners e números.
+- **Imagens:** ficam em `portal-dados/midia/AAAA/MM/` e são servidas por `/portal/m/...`. Vão em base64 dentro do JSON (ação `imagem64`), porque o firewall do cPanel recusa upload binário com erro 406.
+- Quem entra no painel recebe o cookie `sl_equipe=1` e deixa de contar nas exibições e leituras.

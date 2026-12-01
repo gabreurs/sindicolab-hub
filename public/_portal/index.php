@@ -29,6 +29,35 @@ try {
 if ($d = q1('select para from desvios where de = ?', [$caminho])) redirecionar($d['para']);
 
 switch (true) {
+    /* ---------- painel ---------- */
+    case $caminho === '/portal/painel/api':
+        require __DIR__ . '/app/painel/api.php';
+        exit;
+
+    case (bool)preg_match('#^/portal/painel/previa/(\d+)$#', $caminho, $m):
+        require_once __DIR__ . '/app/painel/auth.php';
+        if (!eu()) redirecionar('/portal/painel', 302);
+        $a = artigo_id((int)$m[1]) ?? nao_encontrado();
+        header('X-Robots-Tag: noindex, nofollow');
+        header('Cache-Control: no-store');
+        $PREVIA = true;
+        require __DIR__ . '/app/paginas/materia.php';
+        break;
+
+    case $caminho === '/portal/painel' || str_starts_with($caminho, '/portal/painel/'):
+        require __DIR__ . '/app/painel/casca.php';
+        break;
+
+    case (bool)preg_match('#^/portal/m/(\d{4})/(\d{2})/([a-f0-9]{20}\.(jpg|png|webp|gif))$#', $caminho, $m):
+        $arq = pasta_dados() . "/midia/{$m[1]}/{$m[2]}/{$m[3]}";
+        if (!is_file($arq)) nao_encontrado();
+        header('Content-Type: ' . ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'][$m[4]]);
+        header('Cache-Control: public, max-age=31536000, immutable');
+        header('Content-Length: ' . filesize($arq));
+        readfile($arq);
+        exit;
+
+    /* ---------- site ---------- */
     case $caminho === '/portal' && isset($_GET['q']):
         redirecionar('/portal/busca?q=' . rawurlencode((string)$_GET['q']), 302);
 

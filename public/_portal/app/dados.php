@@ -26,6 +26,11 @@ function artigo(string $slug): ?array {
         from artigos a left join categorias c on c.id = a.categoria_id left join autores u on u.id = a.autor_id
         where a.slug = ? and " . PUB, [$slug, agora_iso()]);
 }
+/** Qualquer estado (prévia do painel). */
+function artigo_id(int $id): ?array {
+    return q1("select a.*, c.slug cat_slug, c.nome cat_nome, c.cor cat_cor, u.slug aut_slug, u.nome aut_nome, u.bio aut_bio, u.papel aut_papel
+        from artigos a left join categorias c on c.id = a.categoria_id left join autores u on u.id = a.autor_id where a.id = ?", [$id]);
+}
 function categoria(string $slug): ?array { return q1('select * from categorias where slug = ? and ativa = 1', [$slug]); }
 function autor(string $slug): ?array { return q1('select * from autores where slug = ?', [$slug]); }
 

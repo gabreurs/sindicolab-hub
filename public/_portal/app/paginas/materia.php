@@ -23,7 +23,7 @@ $pessoa = $a['aut_slug'] && !str_contains(mb_strtolower($autor), 'redação') &&
 
 cabecalho([
     'titulo' => $titulo_seo . ' | Portal SíndicoLab', 'og_titulo' => $titulo_seo, 'desc' => $desc, 'canon' => url_materia($a), 'imagem' => $img_abs,
-    'nav' => $a['cat_slug'] ?? '', 'corpo' => 'p-materia', 'artigo' => $a, 'tema' => 'escuro', 'temas' => $temas,
+    'nav' => $a['cat_slug'] ?? '', 'corpo' => 'p-materia', 'artigo' => $a, 'tema' => 'escuro', 'temas' => $temas, 'noindex' => !empty($PREVIA),
     'ld' => [ld_org(), [
         '@context' => 'https://schema.org', '@type' => 'NewsArticle', 'mainEntityOfPage' => $url, 'headline' => mb_substr($a['titulo'], 0, 110),
         'description' => $desc, 'image' => [$img_abs], 'datePublished' => $a['publicado_em'], 'dateModified' => $a['atualizado_em'] ?: $a['publicado_em'],
@@ -38,6 +38,7 @@ cabecalho([
     ]],
 ]);
 ?>
+<?php if (!empty($PREVIA)): ?><div class="previa">Prévia do painel. <?= $a['estado'] === 'publicado' && strtotime($a['publicado_em']) <= time() ? 'Esta matéria está no ar.' : 'Esta matéria ainda não está no ar.' ?> <a href="/portal/painel/materias/<?= (int)$a['id'] ?>">Voltar ao editor</a></div><?php endif ?>
 <article data-artigo="<?= (int)$a['id'] ?>" style="--c:<?= cor_cat($a) ?>">
   <header class="faixa mat-h"><div class="wrap mat-h__in">
     <nav class="trilha trilha--claro" aria-label="Você está em"><a href="/portal/">Portal</a><?php if ($a['cat_slug']): ?><span aria-hidden="true">/</span><a href="<?= url_categoria($a['cat_slug']) ?>"><?= e($a['cat_nome']) ?></a><?php endif ?></nav>

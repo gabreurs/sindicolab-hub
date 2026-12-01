@@ -50,6 +50,10 @@ function config(string $k, ?string $padrao = null): ?string {
 function migrar($pdo): void {
     $colunas = fn(string $t) => array_column($pdo->query("pragma table_info($t)")->fetchAll(PDO::FETCH_ASSOC), 'name');
     if (!in_array('temas', $colunas('pecas'), true)) $pdo->exec("alter table pecas add column temas text not null default '[]'");
+    $art = $colunas('artigos');
+    foreach (['frase' => "text not null default ''", 'sinonimos' => "text not null default '[]'", 'seo_nota' => 'integer', 'leitura_nota' => 'integer', 'por' => 'text'] as $c => $tipo) {
+        if (!in_array($c, $art, true)) $pdo->exec("alter table artigos add column $c $tipo");
+    }
 }
 
 /** Primeira vez: carrega as matérias que estavam no Supabase (semente.json) e os anúncios que já estavam no ar. */

@@ -11,12 +11,12 @@ const FORMATOS = [
 
 /** nome: como aparece em relatório; pagina: exemplo para abrir no site. */
 const POSICOES = [
-    'topo' => ['nome' => 'Topo de todas as páginas', 'formato' => 'super', 'grupo' => 'Todas as páginas', 'pagina' => '/portal'],
-    'home-lateral' => ['nome' => 'Página inicial, ao lado das manchetes', 'formato' => 'retangulo', 'grupo' => 'Página inicial', 'pagina' => '/portal'],
-    'home-meio' => ['nome' => 'Página inicial, depois das últimas', 'formato' => 'billboard', 'grupo' => 'Página inicial', 'pagina' => '/portal'],
-    'home-fim' => ['nome' => 'Página inicial, antes do rodapé', 'formato' => 'faixa', 'grupo' => 'Página inicial', 'pagina' => '/portal'],
-    'materia-meio' => ['nome' => 'Matérias, no meio do texto', 'formato' => 'faixa', 'grupo' => 'Matérias', 'pagina' => '/portal'],
-    'materia-lateral' => ['nome' => 'Matérias, ao lado do texto', 'formato' => 'retangulo', 'grupo' => 'Matérias', 'pagina' => '/portal'],
+    'topo' => ['nome' => 'Topo de todas as páginas', 'formato' => 'super', 'grupo' => 'Todas as páginas', 'pagina' => '/portal/'],
+    'home-lateral' => ['nome' => 'Página inicial, ao lado das manchetes', 'formato' => 'retangulo', 'grupo' => 'Página inicial', 'pagina' => '/portal/'],
+    'home-meio' => ['nome' => 'Página inicial, depois das últimas', 'formato' => 'billboard', 'grupo' => 'Página inicial', 'pagina' => '/portal/'],
+    'home-fim' => ['nome' => 'Página inicial, antes do rodapé', 'formato' => 'faixa', 'grupo' => 'Página inicial', 'pagina' => '/portal/'],
+    'materia-meio' => ['nome' => 'Matérias, no meio do texto', 'formato' => 'faixa', 'grupo' => 'Matérias', 'pagina' => '/portal/'],
+    'materia-lateral' => ['nome' => 'Matérias, ao lado do texto', 'formato' => 'retangulo', 'grupo' => 'Matérias', 'pagina' => '/portal/'],
     'lista-lateral' => ['nome' => 'Editorias, autores e busca, lateral', 'formato' => 'retangulo', 'grupo' => 'Listas', 'pagina' => '/portal/categoria/noticias'],
 ];
 

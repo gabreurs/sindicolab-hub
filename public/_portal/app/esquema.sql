@@ -43,3 +43,15 @@ create table if not exists dias (
   primary key (dia, peca_id, pos, disp)
 ) without rowid;
 create table if not exists apoiadores (id integer primary key, nome text not null, logo text not null, link text, ordem integer not null default 0, ativo integer not null default 1);
+
+-- painel: equipe, sessões, convites, tentativas de entrada e versões das matérias
+create table if not exists usuarios (
+  id integer primary key, nome text not null, email text not null unique collate nocase, papel text not null,
+  senha text, ativo integer not null default 1, criado text not null, ultimo text
+);
+create table if not exists sessoes (hash text primary key, usuario_id integer not null, expira integer not null);
+create table if not exists convites (hash text primary key, usuario_id integer not null, expira integer not null);
+create table if not exists tentativas (chave text not null, quando integer not null);
+create index if not exists tent_i on tentativas(chave, quando);
+create table if not exists revisoes (id integer primary key, artigo_id integer not null, quando text not null, por text not null, tipo text not null, dados text not null);
+create index if not exists rev_a on revisoes(artigo_id);
