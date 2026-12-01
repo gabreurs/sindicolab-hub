@@ -49,7 +49,7 @@ function inventario(): array {
 }
 
 /** Primeira carga: os patrocinadores que já estavam no portal, com as mesmas artes (montadas em HTML) e sem link, como estavam. */
-function semear_anuncios(PDO $pdo): void {
+function semear_anuncios($pdo): void {
     $L = '/_portal/marcas/';
     $hoje = hoje();
     $agora = date('c');

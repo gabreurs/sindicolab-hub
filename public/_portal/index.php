@@ -14,6 +14,10 @@ $m = [];
 try {
     db();
 } catch (Throwable $e) {
+    error_log('[portal] banco: ' . $e->getMessage());
+    // sem banco: se o portal antigo (JS) ainda estiver no servidor, ele segura as visitas
+    $antigo = dirname(__DIR__) . '/portal-app/index.html';
+    if (is_file($antigo)) { header('Content-Type: text/html; charset=utf-8'); readfile($antigo); exit; }
     http_response_code(503);
     header('Retry-After: 120');
     echo '<!doctype html><meta charset="utf-8"><title>Portal SíndicoLab</title><p style="font:16px system-ui;padding:40px">O portal volta em instantes.</p>';

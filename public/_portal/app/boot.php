@@ -3,6 +3,8 @@
 // O banco é um SQLite FORA do public_html (/home/<conta>/portal-dados), para não sumir em nenhum envio de arquivos.
 declare(strict_types=1);
 
+require_once __DIR__ . '/compat.php';
+
 const SITE = 'https://sindicolab.com.br';
 const NOME = 'Portal SíndicoLab';
 const SUBSTACK = 'https://substack.com/@sindicolab';
@@ -19,15 +21,19 @@ function pasta_dados(): string {
     return dirname($raiz) . DIRECTORY_SEPARATOR . 'portal-dados';
 }
 
-function db(): PDO {
+/** PDO quando o servidor tem pdo_sqlite; senão o adaptador da extensão sqlite3 (mesma interface). */
+function db(): PDO|BancoSqlite3 {
     static $pdo = null;
     if ($pdo) return $pdo;
     $dir = pasta_dados();
     if (!is_dir($dir)) @mkdir($dir, 0750, true);
-    $pdo = new PDO('sqlite:' . $dir . DIRECTORY_SEPARATOR . 'portal.db', null, null, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
+    $arq = $dir . DIRECTORY_SEPARATOR . 'portal.db';
+    if (extension_loaded('pdo_sqlite') && !getenv('PORTAL_SEM_PDO')) {
+        $pdo = new PDO('sqlite:' . $arq, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+    } else {
+        require_once __DIR__ . '/sqlite3.php';
+        $pdo = new BancoSqlite3($arq);
+    }
     $pdo->exec('pragma busy_timeout = 4000; pragma journal_mode = wal; pragma foreign_keys = on; pragma synchronous = normal;');
     $pdo->exec(file_get_contents(__DIR__ . '/esquema.sql'));
     semear($pdo);
@@ -40,7 +46,7 @@ function config(string $k, ?string $padrao = null): ?string {
 }
 
 /** Primeira vez: carrega as matérias que estavam no Supabase (semente.json) e os anúncios que já estavam no ar. */
-function semear(PDO $pdo): void {
+function semear($pdo): void {
     if ($pdo->query("select 1 from config where k = 'semeado'")->fetch()) return;
     $s = json_decode(file_get_contents(__DIR__ . '/semente.json'), true);
     $pdo->beginTransaction();
@@ -121,6 +127,7 @@ function v(string $arq): string {
 /** Limpeza do HTML das matérias: só tags de texto; iframes só do YouTube/Vimeo. */
 function limpar_html(string $html): string {
     if (trim($html) === '') return '';
+    if (!class_exists('DOMDocument')) return limpar_html_simples($html);
     $doc = new DOMDocument();
     libxml_use_internal_errors(true);
     $doc->loadHTML('<?xml encoding="utf-8"?><div id="r">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
@@ -149,6 +156,18 @@ function limpar_html(string $html): string {
     $out = '';
     foreach ($r->childNodes as $c) $out .= $doc->saveHTML($c);
     return $out;
+}
+
+/** Mesma limpeza sem a extensão DOM: só tags de texto, sem atributos perigosos, iframe só do YouTube/Vimeo. */
+function limpar_html_simples(string $html): string {
+    $html = preg_replace('#<(script|style|object|embed|form|noscript|svg|math)\b.*?</\1>#is', '', $html);
+    $html = preg_replace_callback('#<iframe\b[^>]*>.*?</iframe>#is', fn($m) => preg_match('#src=["\']https://(www\.)?(youtube\.com|youtube-nocookie\.com|player\.vimeo\.com)/[^"\']+["\']#i', $m[0], $s)
+        ? '<iframe ' . $s[0] . ' loading="lazy" allowfullscreen></iframe>' : '', $html);
+    $html = strip_tags($html, ['p', 'h2', 'h3', 'h4', 'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'a', 'blockquote', 'figure', 'figcaption', 'img', 'br', 'hr', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'iframe', 'div', 'span', 'sup', 'sub']);
+    $html = preg_replace('#\s(on\w+|style|class|id)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $html);
+    $html = preg_replace('#(href|src)\s*=\s*(["\'])\s*javascript:[^"\']*\2#i', '$1="#"', $html);
+    $html = preg_replace('#<img\b#i', '<img loading="lazy" decoding="async"', $html);
+    return preg_replace('#<a\s+href="(https?://(?!sindicolab\.com\.br)[^"]+)"#i', '<a target="_blank" rel="noopener" href="$1"', $html);
 }
 
 function nao_encontrado(): never {

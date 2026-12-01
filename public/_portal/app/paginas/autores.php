@@ -4,7 +4,7 @@ $lista = autores_com_materia();
 cabecalho(['titulo' => 'Autores | Portal SíndicoLab', 'desc' => 'Quem escreve no Portal SíndicoLab.', 'canon' => '/portal/autores', 'nav' => 'autores', 'corpo' => 'p-lista', 'ld' => [ld_org()]]);
 ?>
 <header class="lh wrap" style="--c:#2f5bea">
-  <nav class="trilha" aria-label="Você está em"><a href="/portal">Portal</a></nav>
+  <nav class="trilha" aria-label="Você está em"><a href="/portal/">Portal</a></nav>
   <div class="lh__in"><h1>Autores</h1><span class="lh__sub">Quem escreve no portal</span></div>
 </header>
 <div class="wrap autores">

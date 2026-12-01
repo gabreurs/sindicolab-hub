@@ -26,7 +26,7 @@ cabecalho([
         'publisher' => ['@id' => SITE . '/#organization'], 'articleSection' => $a['cat_nome'] ?: 'Notícias', 'inLanguage' => 'pt-BR',
     ], [
         '@context' => 'https://schema.org', '@type' => 'BreadcrumbList', 'itemListElement' => array_values(array_filter([
-            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Portal', 'item' => SITE . '/portal'],
+            ['@type' => 'ListItem', 'position' => 1, 'name' => 'Portal', 'item' => SITE . '/portal/'],
             $a['cat_slug'] ? ['@type' => 'ListItem', 'position' => 2, 'name' => $a['cat_nome'], 'item' => SITE . url_categoria($a['cat_slug'])] : null,
             ['@type' => 'ListItem', 'position' => $a['cat_slug'] ? 3 : 2, 'name' => $a['titulo']],
         ])),
@@ -35,7 +35,7 @@ cabecalho([
 ?>
 <article class="mat wrap" data-artigo="<?= (int)$a['id'] ?>" style="--c:<?= e($a['cat_cor'] ?: '#2f5bea') ?>">
   <header class="mat__h">
-    <nav class="trilha" aria-label="Você está em"><a href="/portal">Portal</a><?php if ($a['cat_slug']): ?><span aria-hidden="true">/</span><a href="<?= url_categoria($a['cat_slug']) ?>"><?= e($a['cat_nome']) ?></a><?php endif ?></nav>
+    <nav class="trilha" aria-label="Você está em"><a href="/portal/">Portal</a><?php if ($a['cat_slug']): ?><span aria-hidden="true">/</span><a href="<?= url_categoria($a['cat_slug']) ?>"><?= e($a['cat_nome']) ?></a><?php endif ?></nav>
     <h1 class="mat__t"><?= e($a['titulo']) ?></h1>
     <?php if ($a['resumo']): ?><p class="mat__r"><?= e($a['resumo']) ?></p><?php endif ?>
     <div class="mat__by">

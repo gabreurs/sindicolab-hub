@@ -8,7 +8,7 @@ cabecalho([
 $primeira = $pag === 1 && !isset($L['busca']) ? array_shift($lista) : null;
 ?>
 <header class="lh wrap" style="--c:<?= e($L['cor']) ?>">
-  <nav class="trilha" aria-label="Você está em"><a href="/portal">Portal</a></nav>
+  <nav class="trilha" aria-label="Você está em"><a href="/portal/">Portal</a></nav>
   <div class="lh__in"><h1><?= e($L['titulo']) ?></h1><?php if ($L['sub']): ?><span class="lh__sub"><?= e($L['sub']) ?></span><?php endif ?></div>
   <?php if (!empty($L['bio'])): ?><p class="lh__bio"><?= e($L['bio']) ?></p><?php endif ?>
   <?php if (isset($L['busca'])): ?><form class="lh__busca" action="/portal/busca" role="search"><input name="q" type="search" value="<?= e($L['busca']) ?>" placeholder="O que você procura?" aria-label="Buscar notícias"><button class="btn btn--tinta" type="submit"><?= ic('busca') ?>Buscar</button></form><?php endif ?>

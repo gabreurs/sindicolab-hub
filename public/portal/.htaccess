@@ -1,0 +1,16 @@
+# Portal: tudo em /portal/... que não é arquivo (as imagens desta pasta continuam servidas) abre o portal em PHP.
+# Fica nesta pasta para valer mesmo sem mexer no .htaccess da raiz.
+# Sem barra no fim: /portal continua /portal (não vira /portal/).
+<IfModule mod_dir.c>
+  DirectorySlash Off
+</IfModule>
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^(.*)$ https://%1%{REQUEST_URI} [R=301,L]
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^ /_portal/index.php [L,QSA]
+</IfModule>

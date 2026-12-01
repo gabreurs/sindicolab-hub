@@ -42,7 +42,7 @@ function linha(array $a, string $h = 'h3'): string {
 function cabecalho(array $o): void {
     $titulo = $o['titulo'] ?? NOME;
     $desc = $o['desc'] ?? 'Notícias, análises e bastidores do mercado condominial para síndicos, administradoras e moradores.';
-    $canon = SITE . ($o['canon'] ?? '/portal');
+    $canon = SITE . ($o['canon'] ?? '/portal/');
     $img = $o['imagem'] ?? '/portal/portal-cover-1.jpg';
     if (!str_starts_with($img, 'http')) $img = SITE . $img;
     $nav = $o['nav'] ?? '';
@@ -84,7 +84,7 @@ function cabecalho(array $o): void {
 <header class="hd">
   <div class="hd__bar"><div class="wrap hd__in">
     <button class="hd__menu" type="button" aria-label="Abrir menu" aria-controls="gaveta" aria-expanded="false" data-abrir><?= ic('menu') ?></button>
-    <a class="hd__logo" href="/portal" aria-label="Portal SíndicoLab, página inicial"><img src="/_portal/marcas/logo-sindicolab-white.svg" alt="SíndicoLab" width="150" height="25"><span>Portal</span></a>
+    <a class="hd__logo" href="/portal/" aria-label="Portal SíndicoLab, página inicial"><img src="/_portal/marcas/logo-sindicolab-white.svg" alt="SíndicoLab" width="150" height="25"><span>Portal</span></a>
     <span class="hd__data"><?= e(hoje_extenso()) ?></span>
     <form class="hd__busca" action="/portal/busca" role="search"><label class="sr" for="q">Buscar no portal</label><input id="q" name="q" type="search" placeholder="Buscar notícias" value="<?= e($o['busca'] ?? '') ?>" autocomplete="off"><button type="submit" aria-label="Buscar"><?= ic('busca') ?></button></form>
     <nav class="hd__links" aria-label="SíndicoLab"><a href="/academy">Academy</a><a href="/materiais">Materiais</a><a href="/eventos">Eventos</a></nav>
@@ -93,7 +93,7 @@ function cabecalho(array $o): void {
   </div></div>
 </header>
 <nav class="eds" aria-label="Editorias"><div class="wrap eds__in">
-    <a href="/portal" <?= $nav === 'home' ? 'aria-current="page"' : '' ?>>Início</a>
+    <a href="/portal/" <?= $nav === 'home' ? 'aria-current="page"' : '' ?>>Início</a>
     <?php foreach (editorias() as $c): ?><a href="<?= url_categoria($c['slug']) ?>" style="--c:<?= e($c['cor']) ?>" <?= $nav === $c['slug'] ? 'aria-current="page"' : '' ?>><?= e($c['nome']) ?></a><?php endforeach ?>
     <a href="/portal/autores" <?= $nav === 'autores' ? 'aria-current="page"' : '' ?>>Autores</a>
   </div></nav>
@@ -104,7 +104,7 @@ function cabecalho(array $o): void {
     <div class="gaveta__top"><img src="/brand/logo-sindicolab-ink.svg" alt="SíndicoLab" width="130" height="22"><button type="button" class="gaveta__x" aria-label="Fechar menu" data-fechar><?= ic('x') ?></button></div>
     <form action="/portal/busca" role="search" class="gaveta__busca"><input name="q" type="search" placeholder="Buscar notícias" aria-label="Buscar notícias"><button type="submit" aria-label="Buscar"><?= ic('busca') ?></button></form>
     <p class="gaveta__h">Editorias</p>
-    <nav class="gaveta__eds"><a href="/portal">Início</a><a href="/portal/ultimas">Últimas notícias</a><?php foreach (editorias() as $c): ?><a href="<?= url_categoria($c['slug']) ?>" style="--c:<?= e($c['cor']) ?>"><?= e($c['nome']) ?></a><?php endforeach ?><a href="/portal/autores">Autores</a></nav>
+    <nav class="gaveta__eds"><a href="/portal/">Início</a><a href="/portal/ultimas">Últimas notícias</a><?php foreach (editorias() as $c): ?><a href="<?= url_categoria($c['slug']) ?>" style="--c:<?= e($c['cor']) ?>"><?= e($c['nome']) ?></a><?php endforeach ?><a href="/portal/autores">Autores</a></nav>
     <p class="gaveta__h">SíndicoLab</p>
     <nav class="gaveta__site"><a href="/">Início do site</a><a href="/academy">Academy</a><a href="/materiais">Materiais</a><a href="/eventos">Eventos</a><a href="/quem-somos">Quem somos</a><a href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie</a></nav>
     <a class="btn btn--amb gaveta__news" href="<?= SUBSTACK ?>" target="_blank" rel="noopener"><?= ic('mail') ?>Assinar a newsletter</a>

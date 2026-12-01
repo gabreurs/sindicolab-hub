@@ -30,7 +30,7 @@ foreach ($eds as $c) {
 cabecalho([
     'titulo' => NOME . ': notícias do mercado condominial',
     'desc' => 'Notícias, análises e bastidores do mercado condominial para síndicos, administradoras e moradores. Gestão, segurança, legislação e o que muda no seu condomínio.',
-    'canon' => '/portal', 'nav' => 'home', 'corpo' => 'p-home', 'imagem' => $lead['capa'] ?: null,
+    'canon' => '/portal/', 'nav' => 'home', 'corpo' => 'p-home', 'imagem' => $lead['capa'] ?: null,
     'ld' => [ld_org(), ['@context' => 'https://schema.org', '@type' => 'WebSite', '@id' => SITE . '/#website', 'url' => SITE . '/', 'name' => 'SíndicoLab', 'inLanguage' => 'pt-BR',
         'potentialAction' => ['@type' => 'SearchAction', 'target' => SITE . '/portal/busca?q={q}', 'query-input' => 'required name=q']]],
 ]);
