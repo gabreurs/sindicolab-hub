@@ -128,7 +128,7 @@ cabecalho([
 <?php if ($ap = apoiadores()): ?>
 <section class="apoio" aria-label="Patrocinadores do portal"><div class="wrap apoio__in">
   <span class="apoio__h">Patrocinadores do portal</span>
-  <div class="apoio__l"><?php foreach ($ap as $p): ?><<?= $p['link'] ? 'a href="' . e($p['link']) . '" target="_blank" rel="noopener sponsored"' : 'span' ?> class="apoio__i" title="<?= e($p['nome']) ?>"><img src="<?= e($p['logo']) ?>" alt="<?= e($p['nome']) ?>" loading="lazy"></<?= $p['link'] ? 'a' : 'span' ?>><?php endforeach ?></div>
+  <div class="apoio__l"><?php foreach ($ap as $p): ?><<?= $p['link'] ? 'a href="' . e($p['link']) . '" target="_blank" rel="noopener sponsored"' : 'span' ?> class="apoio__i" data-apoio="<?= (int)$p['id'] ?>" title="<?= e($p['nome']) ?>"><img src="<?= e($p['logo']) ?>" alt="<?= e($p['nome']) ?>" loading="lazy"></<?= $p['link'] ? 'a' : 'span' ?>><?php endforeach ?></div>
 </div></section>
 <?php endif ?>
 

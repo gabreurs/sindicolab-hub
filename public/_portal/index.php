@@ -48,7 +48,7 @@ switch (true) {
         $total = total_publicados('c.slug = ?', [$c['slug']]);
         if (!$lista && $pag > 1) nao_encontrado();
         $L = ['titulo' => $c['nome'], 'cor' => $c['cor'], 'sub' => $total . ' ' . ($total === 1 ? 'matéria' : 'matérias'), 'base' => url_categoria($c['slug']),
-            'desc' => 'Notícias e análises de ' . mb_strtolower($c['nome']) . ' para síndicos, administradoras e moradores, no Portal SíndicoLab.', 'nav' => $c['slug']];
+            'desc' => 'Notícias e análises de ' . mb_strtolower($c['nome']) . ' para síndicos, administradoras e moradores, no Portal SíndicoLab.', 'nav' => $c['slug'], 'temas' => [$c['slug']]];
         require __DIR__ . '/app/paginas/lista.php';
         break;
 

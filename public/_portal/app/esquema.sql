@@ -33,7 +33,7 @@ create table if not exists campanhas (
 create table if not exists pecas (
   id integer primary key, campanha_id integer not null references campanhas(id), nome text not null,
   tipo text not null default 'imagem', arte text not null, arte_movel text, link text, w integer not null default 0, h integer not null default 0,
-  posicoes text not null default '[]', situacao text not null default 'ativa'
+  posicoes text not null default '[]', temas text not null default '[]', situacao text not null default 'ativa'
 );
 create index if not exists pecas_c on pecas(campanha_id);
 -- exibições e cliques por dia, peça, posição e aparelho (c = computador, t = tablet, p = celular)

@@ -36,6 +36,7 @@ function db(): PDO|BancoSqlite3 {
     }
     $pdo->exec('pragma busy_timeout = 4000; pragma journal_mode = wal; pragma foreign_keys = on; pragma synchronous = normal;');
     $pdo->exec(file_get_contents(__DIR__ . '/esquema.sql'));
+    migrar($pdo);
     semear($pdo);
     return $pdo;
 }
@@ -43,6 +44,12 @@ function db(): PDO|BancoSqlite3 {
 function config(string $k, ?string $padrao = null): ?string {
     $v = q1('select v from config where k = ?', [$k]);
     return $v['v'] ?? $padrao;
+}
+
+/** Colunas novas em bancos que já existem (o create table if not exists não mexe em tabela pronta). */
+function migrar($pdo): void {
+    $colunas = fn(string $t) => array_column($pdo->query("pragma table_info($t)")->fetchAll(PDO::FETCH_ASSOC), 'name');
+    if (!in_array('temas', $colunas('pecas'), true)) $pdo->exec("alter table pecas add column temas text not null default '[]'");
 }
 
 /** Primeira vez: carrega as matérias que estavam no Supabase (semente.json) e os anúncios que já estavam no ar. */

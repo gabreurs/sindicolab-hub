@@ -122,7 +122,7 @@ function cabecalho(array $o): void {
   <?php foreach ($eds as $c): ?><a href="<?= url_categoria($c['slug']) ?>" <?= $nav === $c['slug'] ? 'aria-current="page"' : '' ?>><?= e($c['nome']) ?></a><?php endforeach ?>
   <a href="/portal/autores" <?= $nav === 'autores' ? 'aria-current="page"' : '' ?>>Autores</a>
 </div></nav>
-<div class="topo topo--<?= e($tema) ?>"><div class="wrap"><?= slot('topo') ?></div></div>
+<div class="topo topo--<?= e($tema) ?>"><div class="wrap"><?= slot('topo', '', $o['temas'] ?? []) ?></div></div>
 
 <div class="gaveta" id="gaveta" hidden>
   <div class="gaveta__fundo" data-fechar></div>

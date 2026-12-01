@@ -21,18 +21,40 @@
   addEventListener('pagehide', enviar);
   document.addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && enviar());
 
-  /* ---------- banners ---------- */
-  const pesoDe = (p) => p.p || 1;
-  const sorteia = (lista) => {
-    // ordem sorteada por peso: o primeiro aparece primeiro, os outros entram no rodízio
-    const r = lista.map((p) => ({ p, k: Math.random() ** (1 / pesoDe(p)) }));
-    return r.sort((a, b) => b.k - a.k).map((x) => x.p);
+  /* ---------- banners (mesmo mecanismo do portal da UC) ----------
+     Cada espaço recebe UMA peça por página aberta, sorteada de novo a cada visita: exclusiva > campanha do assunto da página >
+     geral; o sorteio é por campanha (peso) e depois entre as artes dela; a mesma peça e a mesma marca não repetem na página.
+     Exibição: metade da peça visível por 1 s, uma vez por espaço. Clique: no máximo um a cada 5 s. ?banner=ID mostra só aquela
+     peça e não conta (para print de devolutiva). */
+  const mostra = +((location.search.match(/[?&]banner=(\d+)/) || [])[1] || 0);
+  const usadas = new Set();
+  const marcas = new Set();
+  const pool = (lista, temas) => {
+    const doTema = (x) => x.t && x.t.some((k) => temas.includes(k));
+    if (mostra) { const m = lista.filter((x) => x.i === mostra); if (m.length) return m; }
+    const ex = lista.filter((x) => x.x && (!x.t || doTema(x)));
+    if (ex.length) return ex.filter(doTema).length ? ex.filter(doTema) : ex;
+    const r = lista.filter(doTema);
+    return r.length ? r : lista.filter((x) => !x.t);
+  };
+  const sortear = (lista, temas) => {
+    let l = pool(lista, temas);
+    if (!l.length) return null;
+    const novas = l.filter((x) => !usadas.has(x.i) && !marcas.has(x.a));
+    if (novas.length) l = novas;
+    const camp = new Map();
+    let soma = 0;
+    l.forEach((x) => { if (!camp.has(x.c)) { camp.set(x.c, { p: x.p || 1, l: [] }); soma += x.p || 1; } camp.get(x.c).l.push(x); });
+    let n = Math.random() * soma;
+    let esc = [...camp.values()].pop();
+    for (const c of camp.values()) { n -= c.p; if (n < 0) { esc = c; break; } }
+    return esc.l[Math.floor(Math.random() * esc.l.length)];
   };
   const html = (p, pos) => {
     const tag = p.l ? 'a' : 'div';
     const at = p.l ? ` href="${esc(p.l)}"${/^https?:/.test(p.l) ? ' target="_blank" rel="noopener sponsored"' : ''}` : '';
     let dentro;
-    if (p.t === 'composta') {
+    if (p.k === 'composta') {
       const s = p.s || {};
       dentro = `${s.foto ? `<span class="pc__foto"><img src="${esc(s.foto)}" alt="" loading="lazy"></span>` : ''}<span class="pc__corpo"><img class="pc__logo" src="${esc(s.logo)}" alt="${esc(p.a)}" loading="lazy"><span class="pc__txt"><b>${esc(s.titulo)}</b>${s.texto ? `<span>${esc(s.texto)}</span>` : ''}</span>${s.cta ? `<span class="pc__cta">${esc(s.cta)}</span>` : ''}</span>`;
       return `<${tag} class="peca peca--comp pc--${esc(s.tema || 'base')}"${at} data-i="${p.i}" aria-label="${esc(p.a)}">${dentro}</${tag}>`;
@@ -41,63 +63,66 @@
     return `<${tag} class="peca"${at} data-i="${p.i}" aria-label="${esc(p.a)}">${dentro}</${tag}>`;
   };
 
-  const vistos = new WeakSet();
-  const abertos = new Set();
-  const olho = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((en) => {
-    const el = en.target;
-    if (en.isIntersecting && en.intersectionRatio >= 0.5) {
-      el._t = setTimeout(() => { if (!vistos.has(el)) { vistos.add(el); conta(['x', +el.dataset.i, el.closest('[data-pos]').dataset.pos]); } }, 1000);
-    } else clearTimeout(el._t);
-  }), { threshold: [0, 0.5] }) : null;
-
-  const montar = (slot, lista) => {
-    const pos = slot.dataset.pos;
-    const caixa = $('.ad__box', slot);
-    if (!lista || !lista.length) { slot.hidden = true; return; }
-    const excl = lista.filter((p) => p.x);
-    // a mesma marca não abre em dois espaços da mesma página
-    const sorteada = sorteia(excl.length ? excl : lista);
-    const ordem = [...sorteada.filter((p) => !abertos.has(p.a)), ...sorteada.filter((p) => abertos.has(p.a))];
-    abertos.add(ordem[0].a);
-    caixa.innerHTML = ordem.map((p, k) => html(p, pos).replace('class="peca', `class="peca${k === 0 ? ' on' : ''}`)).join('');
-    slot.classList.add('cheio');
-    const pecas = $$('.peca', caixa);
-    pecas.forEach((el, k) => { if (k) el.setAttribute('aria-hidden', 'true'); });
-    const ver = (el) => { if (olho) olho.observe(el); };
-    ver(pecas[0]);
-    caixa.addEventListener('click', (e) => { const el = e.target.closest('.peca'); if (el) { conta(['c', +el.dataset.i, pos]); enviar(); } });
-    if (pecas.length < 2) return;
-    // rodízio: troca a cada 8 s, para quando sai da tela ou a aba fica escondida
-    let i = 0;
-    const pontos = document.createElement('span');
-    pontos.className = 'ad__pontos';
-    pontos.innerHTML = pecas.map((_, k) => `<button type="button" aria-label="Anúncio ${k + 1} de ${pecas.length}"${k ? '' : ' aria-current="true"'}></button>`).join('');
-    slot.appendChild(pontos);
-    const mostra = (n) => {
-      const ant = pecas[i]; i = (n + pecas.length) % pecas.length; const nova = pecas[i];
-      if (ant === nova) return;
-      ant.classList.remove('on'); ant.setAttribute('aria-hidden', 'true');
-      if (olho) olho.unobserve(ant);
-      nova.classList.add('on'); nova.removeAttribute('aria-hidden');
-      vistos.delete(nova); ver(nova);
-      $$('button', pontos).forEach((b, k) => b.toggleAttribute('aria-current', k === i));
-    };
-    $$('button', pontos).forEach((b, k) => b.addEventListener('click', () => { mostra(k); reinicia(); }));
-    let visivel = true; let t = 0;
-    const reinicia = () => { clearInterval(t); if (!reduz) t = setInterval(() => { if (visivel && document.visibilityState === 'visible') mostra(i + 1); }, 8000); };
-    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { visivel = en.isIntersecting; }).observe(slot);
-    let x0 = null;
-    caixa.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
-    caixa.addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { mostra(dx < 0 ? i + 1 : i - 1); reinicia(); } });
-    reinicia();
+  const anotar = (ev, ja) => { if (mostra || navigator.webdriver) return; if (ja) { fila.push(ev); enviar(); } else conta(ev); };
+  const vivos = new Map(); // espaço -> estado da peça mostrada
+  const testar = (slot) => {
+    const v = vivos.get(slot);
+    if (!v || v.ok) return;
+    clearTimeout(v.t);
+    if (!v.dentro || document.visibilityState !== 'visible' || (v.img && (!v.img.complete || !v.img.naturalWidth))) return;
+    v.t = setTimeout(() => { if (v.ok) return; v.ok = 1; anotar(['x', v.x.i, v.pos]); }, 1000);
   };
+  const olho = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((en) => {
+    const v = vivos.get(en.target);
+    if (!v) return;
+    v.dentro = en.intersectionRatio >= 0.5;
+    testar(en.target);
+  }), { threshold: [0, 0.5, 0.75] }) : null;
+
+  const preencher = (slot, lista) => {
+    const pos = slot.dataset.pos;
+    const temas = (slot.dataset.temas || '').split(' ').filter(Boolean);
+    const x = lista && lista.length ? sortear(lista, temas) : null;
+    if (!x) { slot.hidden = true; return; }
+    usadas.add(x.i); marcas.add(x.a);
+    const caixa = $('.ad__box', slot);
+    caixa.innerHTML = html(x, pos).replace('class="peca', 'class="peca on');
+    slot.classList.add('cheio');
+    slot.setAttribute('aria-label', 'Publicidade: ' + x.a);
+    const img = x.k === 'composta' ? null : $('img', caixa);
+    const v = { x, pos, img, dentro: false, t: 0, ok: 0, cl: 0 };
+    vivos.set(slot, v);
+    if (img) img.addEventListener('load', () => testar(slot));
+    if (pos === 'topo' && img) img.loading = 'eager';
+    if (olho) olho.observe(slot);
+    const clique = (e) => {
+      if (e.type === 'auxclick' && e.button !== 1) return;
+      if (!x.l || Date.now() - v.cl < 5000) return;
+      v.cl = Date.now();
+      if (!v.ok) { v.ok = 1; clearTimeout(v.t); anotar(['x', x.i, pos]); }
+      anotar(['c', x.i, pos], true);
+    };
+    caixa.addEventListener('click', clique);
+    caixa.addEventListener('auxclick', clique);
+  };
+  document.addEventListener('visibilitychange', () => vivos.forEach((v, s) => (document.visibilityState === 'visible' ? testar(s) : clearTimeout(v.t))));
 
   const slots = $$('[data-pos]');
   if (slots.length) {
-    fetch('/portal/api/pecas', { credentials: 'same-origin' }).then((r) => r.json()).then((inv) => {
-      slots.forEach((s) => montar(s, (inv.pos || {})[s.dataset.pos]));
+    fetch('/portal/api/pecas', { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.json()).then((inv) => {
+      slots.forEach((s) => preencher(s, (inv.pos || {})[s.dataset.pos]));
+      // ?banner=ID: leva a tela até o banner, para print
+      if (mostra) setTimeout(() => { for (const [s, v] of vivos) if (v.x.i === mostra && s.offsetParent) { s.scrollIntoView({ block: 'center' }); break; } }, 600);
     }).catch(() => slots.forEach((s) => (s.hidden = true)));
   }
+
+  /* logos dos patrocinadores: visível por 1 s conta uma vez por página; clique conta */
+  const apoio = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((en) => {
+    const el = en.target; const id = +el.dataset.apoio;
+    clearTimeout(el._t);
+    if (en.intersectionRatio >= 0.5 && document.visibilityState === 'visible') el._t = setTimeout(() => { if (el._ok) return; el._ok = 1; anotar(['x', id, 'apoiadores']); apoio.unobserve(el); }, 1000);
+  }), { threshold: [0, 0.5] }) : null;
+  $$('[data-apoio]').forEach((el) => { apoio?.observe(el); el.addEventListener('click', () => anotar(['c', +el.dataset.apoio, 'apoiadores'], true)); });
 
   /* ---------- leitura da matéria: conta depois de 15 s com a página aberta ou ao passar da metade do texto ---------- */
   const art = $('[data-artigo]');

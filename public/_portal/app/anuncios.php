@@ -21,25 +21,28 @@ const POSICOES = [
 ];
 
 /** Espaço reservado com a proporção do formato: a página não pula quando o banner entra. */
-function slot(string $pos, string $cls = ''): string {
+function slot(string $pos, string $cls = '', array $temas = []): string {
     $f = FORMATOS[POSICOES[$pos]['formato']];
-    return '<aside class="ad ad--' . POSICOES[$pos]['formato'] . ' ' . e($cls) . '" data-pos="' . e($pos) . '" aria-label="Publicidade">'
+    $t = $temas ? ' data-temas="' . e(implode(' ', $temas)) . '"' : '';
+    return '<aside class="ad ad--' . POSICOES[$pos]['formato'] . ' ' . e($cls) . '" data-pos="' . e($pos) . '"' . $t . ' aria-label="Publicidade">'
         . '<span class="ad__label">Publicidade</span><span class="ad__box" style="aspect-ratio:' . $f['w'] . '/' . $f['h'] . '"></span></aside>';
 }
 
 /** O que está no ar agora, por posição. */
 function inventario(): array {
     $hoje = hoje();
-    $linhas = q("select p.id, p.campanha_id, p.tipo, p.arte, p.arte_movel, p.link, p.w, p.h, p.posicoes, c.peso, c.exclusiva, a.nome anunciante
+    // i peça, c campanha, a anunciante, k tipo (imagem|composta), s arte, m arte do celular, l link, p peso, x exclusiva, t assuntos
+    $linhas = q("select p.id, p.campanha_id, p.tipo, p.arte, p.arte_movel, p.link, p.w, p.h, p.posicoes, p.temas, c.peso, c.exclusiva, a.nome anunciante
         from pecas p join campanhas c on c.id = p.campanha_id join anunciantes a on a.id = c.anunciante_id
         where p.situacao = 'ativa' and c.situacao = 'ativa' and c.inicio <= ? and (c.fim is null or c.fim >= ?)", [$hoje, $hoje]);
     $pos = [];
     foreach ($linhas as $l) {
         foreach (json_decode($l['posicoes'], true) ?: [] as $p) {
             if (!isset(POSICOES[$p])) continue;
-            $item = ['i' => (int)$l['id'], 'c' => (int)$l['campanha_id'], 'a' => $l['anunciante'], 't' => $l['tipo'],
+            $item = ['i' => (int)$l['id'], 'c' => (int)$l['campanha_id'], 'a' => $l['anunciante'], 'k' => $l['tipo'],
                 's' => $l['tipo'] === 'composta' ? json_decode($l['arte'], true) : $l['arte'], 'l' => $l['link'] ?: null, 'w' => (int)$l['w'], 'h' => (int)$l['h']];
             if ($l['arte_movel']) $item['m'] = $l['arte_movel'];
+            if ($t = json_decode($l['temas'] ?? '[]', true)) $item['t'] = $t;
             if ((int)$l['peso'] !== 1) $item['p'] = (int)$l['peso'];
             if ((int)$l['exclusiva']) $item['x'] = 1;
             $pos[$p][] = $item;

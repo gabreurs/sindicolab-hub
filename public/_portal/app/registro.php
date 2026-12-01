@@ -37,7 +37,15 @@ try {
         [$t, $id] = $ev; $pos = (string)($ev[2] ?? '');
         if (!is_int($id) || $id < 1) continue;
         if ($t === 'l') { if ($lidos++ === 0) $leu->execute([$dia, $id]); continue; }
-        if (($t !== 'x' && $t !== 'c') || !isset(POSICOES[$pos])) continue;
+        if ($t !== 'x' && $t !== 'c') continue;
+        // logos de patrocinadores: contam como peça 1.000.000 + id, posição "apoiadores" (igual ao portal da UC)
+        if ($pos === 'apoiadores') {
+            $ap = $pdo->prepare('select 1 from apoiadores where id = ? and ativo = 1');
+            $ap->execute([$id]); $ok = $ap->fetchColumn(); $ap->closeCursor();
+            if ($ok) $soma->execute([$dia, $id + 1000000, $pos, $disp, $t === 'x' ? 1 : 0, $t === 'c' ? 1 : 0]);
+            continue;
+        }
+        if (!isset(POSICOES[$pos])) continue;
         $peca->execute([$id]);
         $p = $peca->fetchColumn();
         $peca->closeCursor();

@@ -4,7 +4,7 @@
 $canon = $pag > 1 ? $L['base'] . '/pagina/' . $pag : $L['base'];
 cabecalho([
     'titulo' => $L['titulo'] . ($pag > 1 ? ' (página ' . $pag . ')' : '') . ' | Portal SíndicoLab', 'desc' => $L['desc'], 'canon' => $canon,
-    'nav' => $L['nav'], 'corpo' => 'p-lista', 'busca' => $L['busca'] ?? '', 'noindex' => $L['noindex'] ?? false, 'ld' => [ld_org()],
+    'nav' => $L['nav'], 'corpo' => 'p-lista', 'busca' => $L['busca'] ?? '', 'noindex' => $L['noindex'] ?? false, 'temas' => $L['temas'] ?? [], 'ld' => [ld_org()],
 ]);
 $busca = isset($L['busca']);
 $primeira = $pag === 1 && !$busca ? array_shift($lista) : null;
@@ -35,6 +35,6 @@ $topicos = array_slice($lista, 10);
     <?php elseif (!$primeira): ?><p class="vazio-txt"><?= $busca && $L['busca'] !== '' ? 'Nenhuma notícia encontrada. Tente outra palavra.' : 'Digite o que você procura.' ?></p><?php endif ?>
     <?= paginacao($L['base'], $pag, $total) ?>
   </div>
-  <aside class="lista__lado"><?= slot('lista-lateral') ?><?= caixa_news() ?></aside>
+  <aside class="lista__lado"><?= slot('lista-lateral', '', $L['temas'] ?? []) ?><?= caixa_news() ?></aside>
 </div>
 <?php rodape();

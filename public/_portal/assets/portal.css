@@ -144,12 +144,6 @@ ul,ol{padding:0;list-style:none}
 .peca{position:absolute;inset:0;display:block;opacity:0;visibility:hidden;transition:opacity .6s var(--ease),visibility 0s .6s}
 .peca.on{opacity:1;visibility:visible;transition:opacity .6s var(--ease)}
 .peca>img,.peca>picture,.peca>picture img{width:100%;height:100%;object-fit:cover}
-.ad__pontos{position:absolute;left:-6px;top:-9px;display:flex;z-index:2}
-.ad__pontos button{width:24px;height:24px;display:grid;place-items:center}
-.ad__pontos button::before{content:"";width:6px;height:6px;border-radius:50%;background:#c3c8d4;transition:width .3s var(--ease),background .3s}
-.ad__pontos button[aria-current]::before{width:14px;border-radius:3px;background:var(--tinta)}
-.topo--escuro .ad__pontos button::before{background:rgba(255,255,255,.3)}
-.topo--escuro .ad__pontos button[aria-current]::before{background:var(--ambar)}
 .faixa-ad{padding:20px 0 8px}
 .faixa-ad--fim{padding:24px 0 40px}
 .ad--texto{margin:30px 0}

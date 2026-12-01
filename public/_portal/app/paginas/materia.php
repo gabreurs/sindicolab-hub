@@ -1,12 +1,13 @@
 <?php
 // Página da matéria. $a vem do roteador. Topo curto na faixa escura (banner + título), foto entrando na faixa,
 // texto com ouvir e tamanho da letra, compartilhar ao lado e coluna com banner e "Agora no portal".
+$temas = $a['cat_slug'] ? [$a['cat_slug']] : []; // campanhas por assunto
 $corpo = limpar_html($a['html']) ?: '<p>' . e($a['resumo']) . '</p>';
 // banner no meio do texto: depois do 3º parágrafo (ou no fim, se o texto for curto)
 $partes = preg_split('#(?<=</p>)#', $corpo, -1, PREG_SPLIT_NO_EMPTY);
 $np = 0; $com_ad = ''; $pos = false;
-foreach ($partes as $p) { $com_ad .= $p; if (str_ends_with(trim($p), '</p>') && ++$np === 3 && !$pos) { $com_ad .= slot('materia-meio', 'ad--texto'); $pos = true; } }
-if (!$pos) $com_ad .= slot('materia-meio', 'ad--texto');
+foreach ($partes as $p) { $com_ad .= $p; if (str_ends_with(trim($p), '</p>') && ++$np === 3 && !$pos) { $com_ad .= slot('materia-meio', 'ad--texto', $temas); $pos = true; } }
+if (!$pos) $com_ad .= slot('materia-meio', 'ad--texto', $temas);
 
 $rel = relacionadas($a, 4);
 $recentes = array_values(array_filter(recentes(7), fn($x) => $x['id'] !== $a['id']));
@@ -22,7 +23,7 @@ $pessoa = $a['aut_slug'] && !str_contains(mb_strtolower($autor), 'redação') &&
 
 cabecalho([
     'titulo' => $titulo_seo . ' | Portal SíndicoLab', 'og_titulo' => $titulo_seo, 'desc' => $desc, 'canon' => url_materia($a), 'imagem' => $img_abs,
-    'nav' => $a['cat_slug'] ?? '', 'corpo' => 'p-materia', 'artigo' => $a, 'tema' => 'escuro',
+    'nav' => $a['cat_slug'] ?? '', 'corpo' => 'p-materia', 'artigo' => $a, 'tema' => 'escuro', 'temas' => $temas,
     'ld' => [ld_org(), [
         '@context' => 'https://schema.org', '@type' => 'NewsArticle', 'mainEntityOfPage' => $url, 'headline' => mb_substr($a['titulo'], 0, 110),
         'description' => $desc, 'image' => [$img_abs], 'datePublished' => $a['publicado_em'], 'dateModified' => $a['atualizado_em'] ?: $a['publicado_em'],
@@ -70,7 +71,7 @@ cabecalho([
       </footer>
     </div>
     <aside class="mat-lado">
-      <?= slot('materia-lateral') ?>
+      <?= slot('materia-lateral', '', $temas) ?>
       <?php if ($recentes): ?><section class="lado-lista" aria-labelledby="rec-t"><h2 id="rec-t"><span class="pulso" aria-hidden="true"></span>Agora no portal</h2><?php foreach (array_slice($recentes, 0, 5) as $x) echo linha($x, 'h3', true); ?></section><?php endif ?>
     </aside>
   </div>
