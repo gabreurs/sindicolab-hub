@@ -122,20 +122,22 @@
 
     // ouvir a matéria (voz do próprio aparelho)
     const ouvir = $('[data-ouvir]');
+    const rotulo = $('[data-ouvir-rotulo]');
+    const estado = (on) => { ouvir.setAttribute('aria-pressed', on ? 'true' : 'false'); ouvir.setAttribute('aria-label', on ? 'Parar a leitura' : 'Ouvir a matéria'); if (rotulo) rotulo.textContent = on ? 'Lendo a matéria…' : 'Ouvir a matéria'; };
     if (ouvir && 'speechSynthesis' in window) {
       ouvir.addEventListener('click', () => {
         const fala = speechSynthesis.speaking;
         speechSynthesis.cancel();
-        if (fala) { ouvir.setAttribute('aria-pressed', 'false'); $('span', ouvir).textContent = 'Ouvir'; return; }
-        const u = new SpeechSynthesisUtterance([$('.mat__t')?.textContent, ...$$('p, h2, h3, li', texto).filter((n) => !n.closest('.ad')).map((n) => n.textContent)].join('. '));
+        if (fala) { estado(false); return; }
+        const u = new SpeechSynthesisUtterance([$('h1')?.textContent, ...$$('p, h2, h3, li', texto).filter((n) => !n.closest('.ad')).map((n) => n.textContent)].join('. '));
         u.lang = 'pt-BR'; u.rate = 1.02;
         const v = speechSynthesis.getVoices().find((x) => x.lang?.startsWith('pt'));
         if (v) u.voice = v;
-        u.onend = () => { ouvir.setAttribute('aria-pressed', 'false'); $('span', ouvir).textContent = 'Ouvir'; };
+        u.onend = () => estado(false);
         speechSynthesis.speak(u);
-        ouvir.setAttribute('aria-pressed', 'true'); $('span', ouvir).textContent = 'Parar';
+        estado(true);
       });
-    } else if (ouvir) ouvir.hidden = true;
+    } else if (ouvir) ouvir.closest('.ouvir').querySelector('.ouvir__play').hidden = true;
   }
 
   /* ---------- copiar link ---------- */
@@ -149,6 +151,53 @@
   abrir?.addEventListener('click', () => { gav.hidden = false; requestAnimationFrame(() => gav.classList.add('aberta')); abrir.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden'; $('.gaveta__x', gav).focus(); });
   gav?.addEventListener('click', (e) => { if (e.target.closest('[data-fechar]')) fecha(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && gav && !gav.hidden) fecha(); });
+
+  /* ---------- carrossel da abertura: 7 s por manchete, sem pausar no mouse (pedido do Bruno); para fora da tela ---------- */
+  const palco = $('[data-palco]');
+  if (palco) {
+    const itens = $$('.palco__item', palco);
+    const num = $('[data-n]', palco);
+    const barra = $('.palco__barra i', palco);
+    let i = 0; let t = 0; let visivel = true;
+    const corre = () => { if (!barra || reduz) return; barra.classList.remove('anda'); void barra.offsetWidth; barra.classList.add('anda'); };
+    const mostra = (n) => {
+      const ant = itens[i]; i = (n + itens.length) % itens.length; const nova = itens[i];
+      if (ant !== nova) {
+        ant.classList.remove('on'); ant.setAttribute('aria-hidden', 'true'); $$('a', ant).forEach((a) => a.setAttribute('tabindex', '-1'));
+        nova.classList.add('on'); nova.removeAttribute('aria-hidden'); $$('a', nova).forEach((a) => { if (!a.classList.contains('palco__img')) a.removeAttribute('tabindex'); });
+        const img = $('img[loading=lazy]', nova); if (img) img.loading = 'eager';
+      }
+      if (num) num.textContent = String(i + 1).padStart(2, '0');
+      corre();
+    };
+    const roda = () => { clearInterval(t); if (itens.length > 1 && !reduz) t = setInterval(() => { if (visivel && document.visibilityState === 'visible') mostra(i + 1); }, 7000); corre(); };
+    $('[data-prox]', palco)?.addEventListener('click', () => { mostra(i + 1); roda(); });
+    $('[data-ant]', palco)?.addEventListener('click', () => { mostra(i - 1); roda(); });
+    let x0 = null;
+    palco.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
+    palco.addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { mostra(dx < 0 ? i + 1 : i - 1); roda(); } });
+    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { visivel = en.isIntersecting; }).observe(palco);
+    // carrega as outras fotos depois da primeira
+    addEventListener('load', () => $$('.palco__item img[loading=lazy]', palco).forEach((im) => (im.loading = 'eager')));
+    roda();
+  }
+
+  /* ---------- menu de editorias (computador) ---------- */
+  const drop = $('[data-drop]');
+  if (drop) {
+    const painel = $('#' + drop.getAttribute('aria-controls'));
+    const abre = (on) => { drop.setAttribute('aria-expanded', on ? 'true' : 'false'); painel.hidden = !on; };
+    drop.addEventListener('click', (e) => { e.stopPropagation(); abre(painel.hidden); });
+    document.addEventListener('click', (e) => { if (!painel.hidden && !e.target.closest('.hd__drop')) abre(false); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape' && !painel.hidden) { abre(false); drop.focus(); } });
+  }
+
+  /* "/" abre a busca */
+  addEventListener('keydown', (e) => {
+    if (e.key !== '/' || /input|textarea|select/i.test(document.activeElement?.tagName || '')) return;
+    const q = $('#q');
+    if (q && q.offsetParent) { e.preventDefault(); q.focus(); }
+  });
 
   /* menu de editorias: deixa a editoria atual visível */
   const atual = $('.eds [aria-current]');

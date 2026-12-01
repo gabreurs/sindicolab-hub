@@ -3,18 +3,15 @@
 $lista = autores_com_materia();
 cabecalho(['titulo' => 'Autores | Portal SíndicoLab', 'desc' => 'Quem escreve no Portal SíndicoLab.', 'canon' => '/portal/autores', 'nav' => 'autores', 'corpo' => 'p-lista', 'ld' => [ld_org()]]);
 ?>
-<header class="lh wrap" style="--c:#2f5bea">
-  <nav class="trilha" aria-label="Você está em"><a href="/portal/">Portal</a></nav>
-  <div class="lh__in"><h1>Autores</h1><span class="lh__sub">Quem escreve no portal</span></div>
-</header>
+<header class="lh wrap" style="--c:#2f5bea"><div class="lh__in"><h1>Autores</h1><span class="lh__sub">Quem escreve no portal</span></div></header>
 <div class="wrap autores">
-  <?php foreach ($lista as $u): $ult = do_autor($u['slug'], 1)[0] ?? null; ?>
+  <?php foreach ($lista as $u): $ult = do_autor($u['slug'], 2); $ini = mb_strtoupper(implode('', array_map(fn($p) => mb_substr($p, 0, 1), array_slice(preg_split('/\s+/', preg_replace('/[^\p{L}\s]/u', '', $u['nome'])), 0, 2)))); ?>
   <article class="autor">
-    <div class="autor__ini" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($u['nome'], 0, 1))) ?></div>
-    <div><h2><a href="<?= url_autor($u['slug']) ?>"><?= e($u['nome']) ?></a></h2>
-      <span class="autor__n"><?= (int)$u['n'] ?> <?= (int)$u['n'] === 1 ? 'matéria' : 'matérias' ?></span>
-      <?php if ($u['bio']): ?><p><?= e($u['bio']) ?></p><?php endif ?>
-      <?php if ($ult): ?><a class="autor__ult" href="<?= url_materia($ult) ?>"><span>Última:</span> <?= e($ult['titulo']) ?></a><?php endif ?></div>
+    <div class="autor__top"><span class="por__av" aria-hidden="true"><?= e($ini) ?></span>
+      <div><h2><a href="<?= url_autor($u['slug']) ?>"><?= e($u['nome']) ?></a></h2><span class="autor__n"><?= (int)$u['n'] ?> <?= (int)$u['n'] === 1 ? 'matéria' : 'matérias' ?></span></div></div>
+    <?php if ($u['bio']): ?><p><?= e($u['bio']) ?></p><?php endif ?>
+    <ul class="topicos"><?php foreach ($ult as $a) echo topico($a); ?></ul>
+    <a class="mais" href="<?= url_autor($u['slug']) ?>">Ver tudo<?= ic('seta') ?></a>
   </article>
   <?php endforeach ?>
 </div>

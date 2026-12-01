@@ -68,7 +68,7 @@ switch (true) {
         $lista = recentes(POR_PAGINA, ($pag - 1) * POR_PAGINA);
         if (!$lista) nao_encontrado();
         $total = total_publicados();
-        $L = ['titulo' => 'Últimas notícias', 'cor' => '#0b1020', 'sub' => $total . ' matérias', 'base' => '/portal/ultimas', 'desc' => 'Todas as notícias do Portal SíndicoLab, da mais recente para a mais antiga.', 'nav' => 'home'];
+        $L = ['titulo' => 'Últimas notícias', 'cor' => '#0b1020', 'sub' => $total . ' matérias', 'base' => '/portal/ultimas', 'desc' => 'Todas as notícias do Portal SíndicoLab, da mais recente para a mais antiga.', 'nav' => 'ultimas'];
         require __DIR__ . '/app/paginas/lista.php';
         break;
 
