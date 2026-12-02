@@ -312,6 +312,85 @@ case 'numeros':
         'por_aparelho' => q("select d.disp, sum(d.exib) exib, sum(d.cliq) cliq from dias d join pecas p on p.id = d.peca_id where $onde group by d.disp", $p),
     ]);
 
+/* ---------- relatórios e devolutiva (mesmo mecanismo do portal da UC) ---------- */
+case 'relatorios':
+    exige('editor', 'midia');
+    $de = dia_iso($s('de')) ?? (new DateTimeImmutable('-29 days'))->format('Y-m-d');
+    $ate = dia_iso($s('ate')) ?? hoje();
+    $ult = fn(string $tipo) => array_column(q('select alvo, max(quando) q from envios where tipo = ? group by alvo', [$tipo]), 'q', 'alvo');
+    $an = q("select a.id, a.nome, coalesce(sum(d.exib), 0) exib, coalesce(sum(d.cliq), 0) cliq from anunciantes a
+        left join campanhas c on c.anunciante_id = a.id left join pecas p on p.campanha_id = c.id
+        left join dias d on d.peca_id = p.id and d.pos <> 'apoiadores' and d.dia between ? and ? group by a.id order by exib desc, a.nome", [$de, $ate]);
+    $ap = q("select a.id, a.nome, a.ativo, coalesce(sum(d.exib), 0) exib, coalesce(sum(d.cliq), 0) cliq from apoiadores a
+        left join dias d on d.peca_id = a.id + 1000000 and d.pos = 'apoiadores' and d.dia between ? and ? group by a.id order by a.ordem", [$de, $ate]);
+    $tot = q1("select coalesce(sum(exib), 0) exib, coalesce(sum(cliq), 0) cliq from dias where pos <> 'apoiadores' and dia between ? and ?", [$de, $ate]);
+    // campanhas que terminaram nos últimos 60 dias e ainda não tiveram devolutiva depois do fim
+    $falta = q("select c.id, c.nome, c.inicio, c.fim, a.id anunciante_id, a.nome anunciante from campanhas c join anunciantes a on a.id = c.anunciante_id
+        where c.fim < ? and c.fim >= ? and not exists (select 1 from envios e where e.tipo = 'anunciante' and e.alvo = a.id and e.quando > c.fim) order by c.fim",
+        [hoje(), (new DateTimeImmutable('-60 days'))->format('Y-m-d')]);
+    sai(['de' => $de, 'ate' => $ate, 'inicio' => q1('select min(dia) d from dias')['d'] ?? null, 'anunciantes' => $an, 'apoiadores' => $ap, 'total' => $tot,
+        'enviados_a' => $ult('anunciante'), 'enviados_p' => $ult('apoiador'), 'sem_devolutiva' => $falta]);
+
+case 'relatorio':
+    exige('editor', 'midia');
+    $de = dia_iso($s('de')) ?? (new DateTimeImmutable('-29 days'))->format('Y-m-d');
+    $ate = dia_iso($s('ate')) ?? hoje();
+    $dias = max(1, (int)((strtotime($ate) - strtotime($de)) / 86400) + 1);
+    $de_ant = date('Y-m-d', strtotime("$de -$dias days")); $ate_ant = date('Y-m-d', strtotime("$de -1 day"));
+    $inicio = q1('select min(dia) d from dias')['d'] ?? null;
+    if ($apo = (int)($in['apoiador'] ?? 0)) {
+        $a = q1('select * from apoiadores where id = ?', [$apo]) ?? erro('Parceiro não encontrado.', 404);
+        $sel = fn(string $cols, string $grupo = '', ?array $per = null) => q("select $cols from dias d where d.peca_id = ? and d.pos = 'apoiadores' and d.dia between ? and ? $grupo", [$apo + 1000000, ...($per ?? [$de, $ate])]);
+        sai(['tipo' => 'apoiador', 'alvo' => $a, 'de' => $de, 'ate' => $ate, 'inicio' => $inicio,
+            'total' => $sel('coalesce(sum(exib), 0) exib, coalesce(sum(cliq), 0) cliq')[0], 'anterior' => $sel('coalesce(sum(exib), 0) exib, coalesce(sum(cliq), 0) cliq', '', [$de_ant, $ate_ant])[0],
+            'por_dia' => $sel('d.dia, sum(exib) exib, sum(cliq) cliq', 'group by d.dia order by d.dia'), 'por_aparelho' => $sel('d.disp, sum(exib) exib, sum(cliq) cliq', 'group by d.disp order by exib desc'),
+            'envios' => q("select * from envios where tipo = 'apoiador' and alvo = ? order by id desc limit 20", [$apo])]);
+    }
+    $aid = (int)($in['anunciante'] ?? 0);
+    $a = q1('select * from anunciantes where id = ?', [$aid]) ?? erro('Anunciante não encontrado.', 404);
+    $cid = (int)($in['campanha'] ?? 0);
+    $w = 'c.anunciante_id = ?'; $p = [$aid];
+    if ($cid) { $w .= ' and c.id = ?'; $p[] = $cid; }
+    $j = 'from dias d join pecas p on p.id = d.peca_id join campanhas c on c.id = p.campanha_id';
+    $sel = fn(string $cols, string $grupo = '', ?array $per = null) => q("select $cols $j where $w and d.pos <> 'apoiadores' and d.dia between ? and ? $grupo", [...$p, ...($per ?? [$de, $ate])]);
+    $pecas = q('select p.* from pecas p join campanhas c on c.id = p.campanha_id where ' . $w . ' order by p.id', $p);
+    foreach ($pecas as &$pc) { $pc['posicoes'] = json_decode($pc['posicoes'], true) ?: []; if ($pc['tipo'] === 'composta') $pc['arte'] = json_decode($pc['arte'], true); }
+    unset($pc);
+    $pos = [];
+    foreach (POSICOES as $k => $v) $pos[$k] = $v + ['w' => FORMATOS[$v['formato']]['w'], 'h' => FORMATOS[$v['formato']]['h']];
+    sai(['tipo' => 'anunciante', 'alvo' => $a, 'de' => $de, 'ate' => $ate, 'inicio' => $inicio, 'campanha' => $cid ?: null,
+        'campanhas' => q('select * from campanhas where anunciante_id = ? order by inicio desc', [$aid]), 'pecas' => $pecas, 'posicoes' => $pos,
+        'total' => $sel('coalesce(sum(d.exib), 0) exib, coalesce(sum(d.cliq), 0) cliq')[0],
+        'anterior' => $sel('coalesce(sum(d.exib), 0) exib, coalesce(sum(d.cliq), 0) cliq', '', [$de_ant, $ate_ant])[0],
+        'por_dia' => $sel('d.dia, sum(d.exib) exib, sum(d.cliq) cliq', 'group by d.dia order by d.dia'),
+        'por_posicao' => $sel('d.pos, sum(d.exib) exib, sum(d.cliq) cliq', 'group by d.pos order by exib desc'),
+        'por_peca' => $sel('p.id, p.nome, sum(d.exib) exib, sum(d.cliq) cliq', 'group by p.id order by exib desc'),
+        'por_campanha' => $sel('c.id, c.nome, sum(d.exib) exib, sum(d.cliq) cliq', 'group by c.id order by exib desc'),
+        'por_aparelho' => $sel('d.disp, sum(d.exib) exib, sum(d.cliq) cliq', 'group by d.disp order by exib desc'),
+        'envios' => q("select * from envios where tipo = 'anunciante' and alvo = ? order by id desc limit 20", [$aid]),
+        'prints' => q('select * from prints where anunciante = ? order by id desc', [$aid])]);
+
+case 'envio_marcar':
+    $u = exige('editor', 'midia');
+    $tipo = $s('tipo') === 'apoiador' ? 'apoiador' : 'anunciante';
+    $de = dia_iso($s('de')); $ate = dia_iso($s('ate'));
+    if (!$de || !$ate) erro('Período inválido.');
+    run('insert into envios (tipo, alvo, de, ate, quando, por) values (?, ?, ?, ?, ?, ?)', [$tipo, (int)($in['alvo'] ?? 0), $de, $ate, hoje(), $u['nome']]);
+    sai(['ok' => 1]);
+
+case 'print_salvar':
+    $u = exige('editor', 'midia');
+    $aid = (int)($in['anunciante'] ?? 0);
+    if (!q1('select 1 from anunciantes where id = ?', [$aid])) erro('Anunciante não encontrado.', 404);
+    if (!preg_match('#^/portal/m/\d{4}/\d{2}/[a-f0-9]{20}\.(jpg|png|webp)$#', $s('arquivo'))) erro('Print inválido.');
+    run('insert into prints (anunciante, arquivo, legenda, quando, por) values (?, ?, ?, ?, ?)', [$aid, $s('arquivo'), mb_substr($s('legenda'), 0, 160), hoje(), $u['nome']]);
+    sai(['ok' => 1]);
+
+case 'print_tirar':
+    exige('editor', 'midia');
+    run('delete from prints where id = ?', [(int)($in['id'] ?? 0)]);
+    sai(['ok' => 1]);
+
 /* ---------- editorias e autores ---------- */
 case 'editorias':
     exige('editor');

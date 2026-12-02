@@ -55,3 +55,7 @@ create table if not exists tentativas (chave text not null, quando integer not n
 create index if not exists tent_i on tentativas(chave, quando);
 create table if not exists revisoes (id integer primary key, artigo_id integer not null, quando text not null, por text not null, tipo text not null, dados text not null);
 create index if not exists rev_a on revisoes(artigo_id);
+
+-- devolutiva: relatórios enviados e prints do banner no site
+create table if not exists envios (id integer primary key, tipo text not null, alvo integer not null, de text not null, ate text not null, quando text not null, por text not null);
+create table if not exists prints (id integer primary key, anunciante integer not null, arquivo text not null, legenda text not null default '', quando text not null, por text not null);

@@ -10,6 +10,7 @@ import { Editor } from './telas/Editor';
 import { Banners } from './telas/Banners';
 import { Editorias } from './telas/Editorias';
 import { Equipe } from './telas/Equipe';
+import { Relatorios } from './telas/Relatorios';
 import { BASE, ir, Link, type Eu } from './nav';
 
 function rota() { return location.pathname.replace(BASE, '') || '/'; }
@@ -18,6 +19,7 @@ const MENU = [
   { p: '/', n: 'Início', i: 'inicio', papeis: ['admin', 'editor', 'redacao', 'midia'] },
   { p: '/materias', n: 'Matérias', i: 'materias', papeis: ['admin', 'editor', 'redacao'] },
   { p: '/banners', n: 'Banners', i: 'banners', papeis: ['admin', 'editor', 'midia'] },
+  { p: '/relatorios', n: 'Relatórios', i: 'grafico', papeis: ['admin', 'editor', 'midia'] },
   { p: '/editorias', n: 'Editorias e autores', i: 'editorias', papeis: ['admin', 'editor'] },
   { p: '/equipe', n: 'Equipe', i: 'equipe', papeis: ['admin'] },
 ];
@@ -49,6 +51,7 @@ function App() {
   if (ed) tela = <Editor id={ed[1] === 'nova' ? 0 : +ed[1]} eu={eu} />;
   else if (r === '/materias') tela = <Materias />;
   else if (r === '/banners' || r.startsWith('/banners/')) tela = <Banners eu={eu} rota={r} />;
+  else if (r === '/relatorios' || r.startsWith('/relatorios/')) tela = <Relatorios rota={r} />;
   else if (r === '/editorias') tela = <Editorias />;
   else if (r === '/equipe') tela = <Equipe eu={eu} />;
   else tela = <Inicio eu={eu} />;
