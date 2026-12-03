@@ -15,13 +15,26 @@ import { BASE, ir, Link, type Eu } from './nav';
 
 function rota() { return location.pathname.replace(BASE, '') || '/'; }
 
-const MENU = [
-  { p: '/', n: 'Início', i: 'inicio', papeis: ['admin', 'editor', 'redacao', 'midia'] },
-  { p: '/materias', n: 'Matérias', i: 'materias', papeis: ['admin', 'editor', 'redacao'] },
-  { p: '/banners', n: 'Banners', i: 'banners', papeis: ['admin', 'editor', 'midia'] },
-  { p: '/relatorios', n: 'Relatórios', i: 'grafico', papeis: ['admin', 'editor', 'midia'] },
-  { p: '/editorias', n: 'Editorias e autores', i: 'editorias', papeis: ['admin', 'editor'] },
-  { p: '/equipe', n: 'Equipe', i: 'equipe', papeis: ['admin'] },
+// Menu em grupos (painel único): o que se mexe toda semana em cima. "Site, Academy e clientes" ainda abre o console
+// da plataforma (/admin), que fala com o Supabase; as telas vêm para cá conforme docs/PLANO-PAINEL-UNICO.md.
+type Item = { p: string; n: string; i: string; papeis: string[]; fora?: string };
+const TODOS = ['admin', 'editor', 'redacao', 'midia'];
+const MENU: { g: string; itens: Item[] }[] = [
+  { g: '', itens: [{ p: '/', n: 'Início', i: 'inicio', papeis: TODOS }] },
+  { g: 'Portal', itens: [
+    { p: '/materias', n: 'Matérias', i: 'materias', papeis: ['admin', 'editor', 'redacao'] },
+    { p: '/editorias', n: 'Editorias e autores', i: 'editorias', papeis: ['admin', 'editor'] },
+  ] },
+  { g: 'Mídia', itens: [
+    { p: '/banners', n: 'Banners e AdSense', i: 'banners', papeis: ['admin', 'editor', 'midia'] },
+    { p: '/relatorios', n: 'Relatórios', i: 'grafico', papeis: ['admin', 'editor', 'midia'] },
+  ] },
+  { g: 'Site, Academy e clientes', itens: [
+    { p: 'site', n: 'Materiais, artigos e eventos', i: 'link', papeis: ['admin'], fora: '/admin?secao=materiais' },
+    { p: 'academy', n: 'Cursos da Academy', i: 'link', papeis: ['admin'], fora: '/admin?secao=catalogo' },
+    { p: 'clientes', n: 'Clientes e domínios', i: 'link', papeis: ['admin'], fora: '/admin?secao=orgs' },
+  ] },
+  { g: 'Sistema', itens: [{ p: '/equipe', n: 'Equipe do painel', i: 'equipe', papeis: ['admin'] }] },
 ];
 
 function App() {
@@ -45,7 +58,7 @@ function App() {
   if (eu === undefined) return <div className="carregando">Carregando o painel…</div>;
   if (!eu) return primeiro ? <Primeiro pronto={carregar} /> : <Entrar pronto={carregar} />;
 
-  const permitido = MENU.filter((m) => m.papeis.includes(eu.papel));
+  const grupos = MENU.map((g) => ({ ...g, itens: g.itens.filter((m) => m.papeis.includes(eu.papel)) })).filter((g) => g.itens.length);
   const ed = r.match(/^\/materias\/(nova|\d+)$/);
   let tela;
   if (ed) tela = <Editor id={ed[1] === 'nova' ? 0 : +ed[1]} eu={eu} />;
@@ -66,7 +79,11 @@ function App() {
           <button type="button" className="ib lado__x" onClick={() => setMenu(false)} aria-label="Fechar menu"><Icone n="x" /></button>
         </div>
         <nav className="lado__nav">
-          {permitido.map((m) => <Link key={m.p} para={m.p} className={ativo(m.p) ? 'on' : ''} aria-current={ativo(m.p) ? 'page' : undefined}><Icone n={m.i} />{m.n}</Link>)}
+          {grupos.map((g) => <div key={g.g || 'inicio'} className="lado__g">{g.g && <small>{g.g}</small>}
+            {g.itens.map((m) => m.fora
+              ? <a key={m.p} href={m.fora} title="Abre o console da plataforma (Supabase)"><Icone n={m.i} />{m.n}</a>
+              : <Link key={m.p} para={m.p} className={ativo(m.p) ? 'on' : ''} aria-current={ativo(m.p) ? 'page' : undefined}><Icone n={m.i} />{m.n}</Link>)}
+          </div>)}
         </nav>
         <a className="lado__site" href="/portal/" target="_blank" rel="noopener"><Icone n="olho" />Ver o portal</a>
         <div className="lado__eu"><span className="av">{eu.nome.slice(0, 1).toUpperCase()}</span><div><b>{eu.nome}</b><small>{eu.email}</small></div>
@@ -74,7 +91,7 @@ function App() {
       </aside>
       <div className="fundo-menu" onClick={() => setMenu(false)} />
       <main className="miolo">
-        <div className="topo-m"><button type="button" className="ib" onClick={() => setMenu(true)} aria-label="Abrir menu"><Icone n="menu" t={22} /></button><b>Painel do Portal</b></div>
+        <div className="topo-m"><button type="button" className="ib" onClick={() => setMenu(true)} aria-label="Abrir menu"><Icone n="menu" t={22} /></button><b>Painel SíndicoLab</b></div>
         {tela}
       </main>
       <Toasts />

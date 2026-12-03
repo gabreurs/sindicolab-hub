@@ -8,7 +8,6 @@ import { CourseManager } from "@/components/admin/CourseManager";
 import { BrandingEditor } from "@/components/branding/BrandingEditor";
 import { ConsoleShell, type ConsoleNavGroup } from "@/components/console/ConsoleShell";
 import { SiteContentManager } from "@/components/admin/SiteContentManager";
-import { PortalContentManager } from "@/components/admin/PortalContentManager";
 import { AnalyticsDashboard } from "@/components/admin/AnalyticsDashboard";
 import {
   Badge, Button, Card, ConfirmAction, EmptyState, Field, Input, PageHeader,
@@ -52,10 +51,10 @@ const NAV: ConsoleNavGroup[] = [
     { id: "visao", label: "Visão geral" },
     { id: "metricas", label: "Métricas" },
   ] },
+  // as notícias, editorias, banners e relatórios do Portal ficam no painel do Portal (PHP); estas telas mexiam em tabelas
+  // do Supabase que o portal não lê mais
   { label: "Portal (notícias)", items: [
-    { id: "portal-posts", label: "Notícias" },
-    { id: "portal-categories", label: "Categorias" },
-    { id: "portal-authors", label: "Colunistas" },
+    { id: "portal-painel", label: "Abrir o painel do Portal ↗" },
   ] },
   { label: "Conteúdo do site", items: [
     { id: "materiais", label: "Materiais para download" },
@@ -81,9 +80,7 @@ const NAV: ConsoleNavGroup[] = [
 /** Atalhos da Visão geral: os mesmos destinos do menu, agrupados em quadros. */
 const OVERVIEW_GROUPS: { label: string; items: { id: string; label: string; description: string }[] }[] = [
   { label: "Portal (notícias)", items: [
-    { id: "portal-posts", label: "Notícias", description: "Publicar e editar matérias do Portal." },
-    { id: "portal-categories", label: "Categorias", description: "Editorias que organizam as notícias." },
-    { id: "portal-authors", label: "Colunistas", description: "Perfis dos autores e suas páginas." },
+    { id: "portal-painel", label: "Painel do Portal ↗", description: "Matérias, editorias e autores, banners, AdSense e relatórios." },
   ] },
   { label: "Conteúdo do site", items: [
     { id: "materiais", label: "Materiais para download", description: "Modelos, checklists e planilhas com arquivo." },
@@ -105,7 +102,9 @@ const OVERVIEW_GROUPS: { label: string; items: { id: string; label: string; desc
 
 function AdminPage() {
   const { isPlatformAdmin, loading: authLoading } = useAuth();
-  const [section, setSection] = useState("visao");
+  // ?secao=… abre direto uma tela (os atalhos do painel do Portal usam isso)
+  const [section, setSecao] = useState(() => (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("secao")) || "visao");
+  const setSection = (id: string) => { if (id === "portal-painel") { window.location.href = "/portal/painel"; return; } setSecao(id); };
 
   const [orgs, setOrgs] = useState<Org[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -272,9 +271,6 @@ function AdminPage() {
       {section === "materiais" && <SiteContentManager kind="materiais" />}
       {section === "artigos" && <SiteContentManager kind="artigos" />}
       {section === "eventos" && <SiteContentManager kind="eventos" />}
-      {section === "portal-posts" && <PortalContentManager kind="posts" />}
-      {section === "portal-categories" && <PortalContentManager kind="categories" />}
-      {section === "portal-authors" && <PortalContentManager kind="authors" />}
       {section === "metricas" && <AnalyticsDashboard />}
 
       {section === "visao" && (

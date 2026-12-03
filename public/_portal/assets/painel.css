@@ -353,3 +353,9 @@ a.tabela__t:hover b{color:var(--azul)}
 .seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--linha-2);align-self:flex-start}
 .seg button{height:34px;padding:0 14px;border-radius:9px;font-size:14px;font-weight:500;color:var(--mudo)}
 .seg button.on{background:#fff;color:var(--tinta);box-shadow:0 1px 2px rgba(10,15,31,.12)}
+/* menu em grupos */
+.lado__nav{gap:14px}
+.lado__g{display:flex;flex-direction:column;gap:2px}
+.lado__g small{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#6f7893;padding:0 12px 4px}
+.lado__g a[href^="/admin"] .ic{opacity:.6}
+.lado{overflow-y:auto}
