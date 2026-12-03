@@ -105,7 +105,8 @@ case 'resumo':
         'agendadas' => $cont("estado = 'publicado' and publicado_em > ?", [$agora]),
         'rascunhos' => $cont("estado = 'rascunho'"),
         'exemplos' => $cont("estado = 'publicado' and origem = 'exemplo'"),
-        'banners' => count(array_unique(array_merge(...array_map(fn($l) => array_column($l, 'i'), inventario()['pos'] ?: [[]])))),
+        // peças distintas no ar (as posições são chaves de texto: nada de espalhar com ...)
+        'banners' => count(array_unique(array_merge([], ...array_values(array_map(fn($l) => array_column($l, 'i'), inventario()['pos']))))),
         'dias' => $dias, 'mais_lidas' => $mais,
         'recentes' => q("select id, titulo, estado, atualizado_em, publicado_em from artigos where estado <> 'lixeira' order by coalesce(atualizado_em, publicado_em) desc limit 6"),
     ]);
