@@ -9,6 +9,7 @@ const cabe = (w: number, h: number, pw: number, ph: number) => !!w && !!h && Mat
 const SIT: Record<string, string> = { ativa: 'No ar', pausada: 'Pausada', encerrada: 'Encerrada' };
 
 function Peca({ p, pos }: { p: any; pos: any }) {
+  if (p.tipo === 'adsense') return <div className="peca-prev peca-prev--gads"><b>Google AdSense</b><span>Bloco {p.arte}</span></div>;
   if (p.tipo === 'composta') {
     const a = p.arte || {};
     return <div className={`peca-prev pc--${a.tema || 'base'}`}><img src={a.logo} alt="" /><span>{a.titulo}</span></div>;
@@ -38,6 +39,8 @@ function FormCampanha({ c, anunciantes, salvo }: { c: any; anunciantes: any[]; s
 
 function FormPeca({ p, campanha, posicoes, categorias, salvo }: { p: any; campanha: any; posicoes: Record<string, any>; categorias: any[]; salvo: () => void }) {
   const comp = p?.tipo === 'composta';
+  const [tipo, setTipo] = useState<string>(p?.tipo || 'imagem');
+  const gads = tipo === 'adsense';
   const [f, setF] = useState({ nome: p?.nome || '', arte: comp ? '' : p?.arte || '', arte_movel: p?.arte_movel || '', link: p?.link || '', w: +(p?.w || 0), h: +(p?.h || 0), posicoes: p?.posicoes || [], temas: p?.temas || [], situacao: p?.situacao || 'ativa' });
   const [indo, setIndo] = useState(false);
   const [erro, setErro] = useState('');
@@ -56,11 +59,17 @@ function FormPeca({ p, campanha, posicoes, categorias, salvo }: { p: any; campan
     } catch (e: any) { setErro(e.message); } finally { setIndo(false); }
   };
   const tog = (k: 'posicoes' | 'temas', v: string) => m(k, f[k].includes(v) ? f[k].filter((x: string) => x !== v) : [...f[k], v]);
-  const salvar = async () => { try { await api('peca_salvar', { id: p?.id || 0, campanha_id: campanha.id, ...f }); toast('Peça salva'); salvo(); } catch (e: any) { setErro(e.message); } };
+  const salvar = async () => { try { await api('peca_salvar', { id: p?.id || 0, campanha_id: campanha.id, tipo, ...f, nome: f.nome || (gads ? 'AdSense' : f.nome) }); toast('Peça salva'); salvo(); } catch (e: any) { setErro(e.message); } };
   const grupos = useMemo(() => Object.entries(posicoes).reduce((g: any, [k, v]: any) => ((g[v.grupo] ||= []).push([k, v]), g), {}), [posicoes]);
   return (
     <div className="form">
-      {comp ? <Aviso>Esta peça foi montada em HTML no portal antigo (logo e texto). Quando o anunciante mandar a arte, crie uma peça nova com a imagem e pause esta.</Aviso> : <>
+      {!p && <div className="seg" role="radiogroup" aria-label="Tipo de peça">
+        {[['imagem', 'Arte do anunciante'], ['adsense', 'Google AdSense']].map(([k, r]) => <button key={k} type="button" role="radio" aria-checked={tipo === k} className={tipo === k ? 'on' : ''} onClick={() => setTipo(k)}>{r}</button>)}
+      </div>}
+      {gads ? <>
+        <Campo rotulo="ID do bloco de anúncio" dica="No AdSense: Anúncios > Por bloco de anúncios > Display. É o número de data-ad-slot no código."><input inputMode="numeric" value={f.arte} onChange={(e) => m('arte', e.target.value)} placeholder="ex.: 1234567890" /></Campo>
+        <Aviso>O Google escolhe o anúncio e a altura. Nas posições marcadas, a peça disputa o espaço pelo peso da campanha, como qualquer patrocinador. Os cliques dentro do anúncio do Google aparecem só no AdSense.</Aviso>
+      </> : comp ? <Aviso>Esta peça foi montada em HTML no portal antigo (logo e texto). Quando o anunciante mandar a arte, crie uma peça nova com a imagem e pause esta.</Aviso> : <>
         <div className="arte-up">
           {f.arte ? <img src={f.arte} alt="" /> : <Icone n="imagem" t={28} />}
           <div><b>{f.arte ? `${f.w} × ${f.h} px` : 'Arte do banner'}</b><small>JPG, PNG, WebP ou GIF, do jeito que o anunciante mandou.</small>
@@ -74,10 +83,10 @@ function FormPeca({ p, campanha, posicoes, categorias, salvo }: { p: any; campan
           <input ref={arqM} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={(e) => { const a = e.target.files?.[0]; if (a) subir(a, true); e.target.value = ''; }} />
         </div></>}
       <Campo rotulo="Nome da peça"><input value={f.nome} onChange={(e) => m('nome', e.target.value)} /></Campo>
-      <Campo rotulo="Link ao clicar" dica="Vazio: o banner aparece sem clique."><input value={f.link} onChange={(e) => m('link', e.target.value)} placeholder="https://" /></Campo>
+      {!gads && <Campo rotulo="Link ao clicar" dica="Vazio: o banner aparece sem clique."><input value={f.link} onChange={(e) => m('link', e.target.value)} placeholder="https://" /></Campo>}
       <fieldset className="pos"><legend>Onde aparece</legend>
         {Object.entries(grupos).map(([g, l]: any) => <div key={g} className="pos__g"><small>{g}</small>{l.map(([k, v]: any) => {
-          const ok = comp || cabe(f.w, f.h, v.w, v.h);
+          const ok = comp || gads || cabe(f.w, f.h, v.w, v.h);
           return <label key={k} className={`ck-l${ok ? '' : ' off'}`} title={ok ? '' : `A arte não tem a proporção de ${v.w}×${v.h}`}><input type="checkbox" checked={f.posicoes.includes(k)} onChange={() => tog('posicoes', k)} /> {v.nome} <small>{v.formato_nome} {v.w}×{v.h}{!ok && f.w ? ' · proporção diferente' : ''}</small></label>;
         })}</div>)}
       </fieldset>
@@ -89,6 +98,22 @@ function FormPeca({ p, campanha, posicoes, categorias, salvo }: { p: any; campan
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
       <Botao tipo="tinta" onClick={salvar} disabled={indo}>Salvar peça</Botao>
     </div>
+  );
+}
+
+/** ID do editor do AdSense (vale para o portal todo) e situação do /ads.txt. */
+function AdSense({ d, admin, salvo }: { d: any; admin: boolean; salvo: () => void }) {
+  const [v, setV] = useState(d?.cliente || '');
+  const [erro, setErro] = useState('');
+  useEffect(() => setV(d?.cliente || ''), [d?.cliente]);
+  const salvar = async () => { setErro(''); try { const r = await api('adsense_salvar', { cliente: v }); toast(r.cliente ? 'AdSense salvo' : 'AdSense desligado'); salvo(); } catch (e: any) { setErro(e.message); } };
+  return (
+    <section className="gads">
+      <div className="gads__t"><b>Google AdSense</b>
+        <small>{d?.cliente ? <>Editor <code>{d.cliente}</code> · ads.txt {d.ads_txt ? 'publicado' : 'não encontrado na raiz do site'}</> : 'Desligado. Com o ID do editor salvo, dá para criar peças do tipo AdSense em qualquer campanha.'}</small></div>
+      {admin && <div className="gads__f"><input value={v} onChange={(e) => setV(e.target.value)} placeholder="ca-pub-0000000000000000" aria-label="ID do editor do AdSense" /><Botao onClick={salvar}>Salvar</Botao></div>}
+      {erro && <Aviso tipo="erro">{erro}</Aviso>}
+    </section>
   );
 }
 
@@ -105,6 +130,7 @@ export function Banners({ eu }: { eu: Eu; rota: string }) {
       <header className="pg__h"><div><h1>Banners</h1><p>Cada espaço do portal mostra uma peça por página aberta, sorteada pelo peso da campanha. Números dos últimos 30 dias.</p></div>
         <Botao tipo="amb" icone="mais" onClick={() => setModal({ tipo: 'campanha', c: null })}>Nova campanha</Botao></header>
       {erro && <Aviso tipo="erro">{erro}</Aviso>}
+      {d && <AdSense d={d.adsense} admin={eu.papel === 'admin'} salvo={carregar} />}
       {d && (d.campanhas.length ? d.campanhas.map((c: any) => {
         const tot = c.pecas.reduce((s: any, p: any) => ({ exib: s.exib + p.n.exib, cliq: s.cliq + p.n.cliq }), { exib: 0, cliq: 0 });
         return (
@@ -121,7 +147,7 @@ export function Banners({ eu }: { eu: Eu; rota: string }) {
                 <div className="pc__t"><b>{p.nome}</b><small>{p.posicoes.map((k: string) => d.posicoes[k]?.nome).filter(Boolean).join(' · ') || 'Sem posição'}</small>
                   {p.temas.length > 0 && <small>Assuntos: {p.temas.join(', ')}</small>}
                   <small>{num(p.n.exib)} exibições · {num(p.n.cliq)} cliques{p.link ? '' : ' · sem link'}{p.situacao !== 'ativa' ? ' · pausada' : ''}</small></div>
-                <a className="ib" href={`${d.posicoes[p.posicoes[0]]?.pagina || '/portal/'}?banner=${p.id}`} target="_blank" rel="noopener" title="Ver no site (não conta)"><Icone n="olho" /></a>
+                {p.tipo === 'adsense' ? <span className="ib" title="O anúncio do Google só aparece no site publicado" /> : <a className="ib" href={`${d.posicoes[p.posicoes[0]]?.pagina || '/portal/'}?banner=${p.id}`} target="_blank" rel="noopener" title="Ver no site (não conta)"><Icone n="olho" /></a>}
               </article>
             ))}{!c.pecas.length && <p className="nota">Nenhuma peça. Use "+ Peça" para enviar a arte.</p>}</div>
           </section>

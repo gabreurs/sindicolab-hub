@@ -10,20 +10,25 @@ $busca = isset($L['busca']);
 $primeira = $pag === 1 && !$busca ? array_shift($lista) : null;
 $linhas = array_slice($lista, 0, 10);
 $topicos = array_slice($lista, 10);
+// editoria com pouca matéria: completa a página com as últimas do portal (em bloco à parte, para não confundir)
+$mais = [];
+if (!$busca && $pag === 1 && count($lista) < 6) {
+    $ids = array_column($lista, 'id'); if ($primeira) $ids[] = $primeira['id'];
+    $mais = array_slice(array_values(array_filter(recentes(12), fn($x) => !in_array($x['id'], $ids, true))), 0, 6);
+}
 ?>
-<header class="lh wrap" style="--c:<?= e($L['cor']) ?>">
+<header class="lh"><div class="wrap">
   <div class="lh__in"><h1><?= e($L['titulo']) ?></h1><?php if ($L['sub']): ?><span class="lh__sub"><?= e($L['sub']) ?></span><?php endif ?></div>
-  <?php if (!$busca): ?><?= pilulas($L['nav']) ?><?php endif ?>
-</header>
-<?php if (!empty($L['bio'])): ?><p class="wrap lh__bio"><?= e($L['bio']) ?></p><?php endif ?>
-<?php if ($busca): ?><div class="wrap"><form class="busca-g" action="/portal/busca" role="search"><?= ic('busca') ?><input name="q" type="search" value="<?= e($L['busca']) ?>" placeholder="O que você procura?" aria-label="Buscar notícias"><button class="btn btn--tinta" type="submit">Buscar</button></form></div><?php endif ?>
+  <?php if (!empty($L['bio'])): ?><p class="lh__bio"><?= e($L['bio']) ?></p><?php endif ?>
+  <?php if ($busca): ?><form class="busca-g" action="/portal/busca" role="search"><?= ic('busca') ?><input name="q" type="search" value="<?= e($L['busca']) ?>" placeholder="O que você procura?" aria-label="Buscar notícias"><button class="btn btn--azul" type="submit">Buscar</button></form><?php else: ?><?= pilulas($L['nav']) ?><?php endif ?>
+</div></header>
 
-<div class="wrap lista">
+<div class="wrap lista<?= in_array($L['nav'], array_column(editorias(), 'slug'), true) ? ' lista--cat' : '' ?>">
   <div class="lista__main">
     <?php if ($primeira): ?>
     <article class="dest" style="--c:<?= cor_cat($primeira) ?>">
       <a class="dest__img" href="<?= url_materia($primeira) ?>" tabindex="-1" aria-hidden="true"><?= capa($primeira, 'g', true) ?></a>
-      <div class="dest__txt"><?= kicker($primeira) ?><h2 class="dest__t"><a href="<?= url_materia($primeira) ?>"><?= e($primeira['titulo']) ?></a></h2>
+      <div class="dest__txt"><?= kicker($primeira) ?><h2 class="dest__t<?= tam_titulo($primeira['titulo']) ?>"><a href="<?= url_materia($primeira) ?>"><?= e($primeira['titulo']) ?></a></h2>
         <?php if ($primeira['resumo']): ?><p class="dest__r"><?= e($primeira['resumo']) ?></p><?php endif ?><?= meta($primeira, true) ?></div>
     </article>
     <?php endif ?>
@@ -34,6 +39,7 @@ $topicos = array_slice($lista, 10);
     </div>
     <?php elseif (!$primeira): ?><p class="vazio-txt"><?= $busca && $L['busca'] !== '' ? 'Nenhuma notícia encontrada. Tente outra palavra.' : 'Digite o que você procura.' ?></p><?php endif ?>
     <?= paginacao($L['base'], $pag, $total) ?>
+    <?php if ($mais): ?><section class="mais-portal" aria-labelledby="mp-t"><div class="sec__h"><h2 id="mp-t">Mais do portal</h2><a class="mais" href="/portal/ultimas">Todas as notícias<?= ic('seta') ?></a></div><div class="grade3"><?php foreach ($mais as $x) echo cartao($x); ?></div></section><?php endif ?>
   </div>
   <aside class="lista__lado"><?= slot('lista-lateral', '', $L['temas'] ?? []) ?><?= caixa_news() ?></aside>
 </div>

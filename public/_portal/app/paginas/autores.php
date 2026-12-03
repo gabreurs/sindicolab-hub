@@ -3,7 +3,7 @@
 $lista = autores_com_materia();
 cabecalho(['titulo' => 'Autores | Portal SíndicoLab', 'desc' => 'Quem escreve no Portal SíndicoLab.', 'canon' => '/portal/autores', 'nav' => 'autores', 'corpo' => 'p-lista', 'ld' => [ld_org()]]);
 ?>
-<header class="lh wrap" style="--c:#2f5bea"><div class="lh__in"><h1>Autores</h1><span class="lh__sub">Quem escreve no portal</span></div></header>
+<header class="lh"><div class="wrap"><div class="lh__in"><h1>Autores</h1><span class="lh__sub">Quem escreve no portal</span></div></div></header>
 <div class="wrap autores">
   <?php foreach ($lista as $u): $ult = do_autor($u['slug'], 2); $ini = mb_strtoupper(implode('', array_map(fn($p) => mb_substr($p, 0, 1), array_slice(preg_split('/\s+/', preg_replace('/[^\p{L}\s]/u', '', $u['nome'])), 0, 2)))); ?>
   <article class="autor">

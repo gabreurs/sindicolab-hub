@@ -62,7 +62,7 @@ function App() {
     <div className={`casca${menu ? ' casca--menu' : ''}`}>
       <aside className="lado">
         <div className="lado__topo">
-          <Link para="/" className="lado__logo"><img src="/_portal/marcas/logo-sindicolab-white.svg" alt="SíndicoLab" width="130" height="22" /><span>Painel</span></Link>
+          <Link para="/" className="lado__logo"><img src="/_portal/marcas/logo-sindicolab-cor-branco.svg" alt="SíndicoLab" width="130" height="21" /><span>Painel</span></Link>
           <button type="button" className="ib lado__x" onClick={() => setMenu(false)} aria-label="Fechar menu"><Icone n="x" /></button>
         </div>
         <nav className="lado__nav">

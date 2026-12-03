@@ -31,7 +31,7 @@ function slot(string $pos, string $cls = '', array $temas = []): string {
 /** O que está no ar agora, por posição. */
 function inventario(): array {
     $hoje = hoje();
-    // i peça, c campanha, a anunciante, k tipo (imagem|composta), s arte, m arte do celular, l link, p peso, x exclusiva, t assuntos
+    // i peça, c campanha, a anunciante, k tipo (imagem|composta|adsense: s é o data-ad-slot), s arte, m arte do celular, l link, p peso, x exclusiva, t assuntos
     $linhas = q("select p.id, p.campanha_id, p.tipo, p.arte, p.arte_movel, p.link, p.w, p.h, p.posicoes, p.temas, c.peso, c.exclusiva, a.nome anunciante
         from pecas p join campanhas c on c.id = p.campanha_id join anunciantes a on a.id = c.anunciante_id
         where p.situacao = 'ativa' and c.situacao = 'ativa' and c.inicio <= ? and (c.fim is null or c.fim >= ?)", [$hoje, $hoje]);
@@ -48,7 +48,16 @@ function inventario(): array {
             $pos[$p][] = $item;
         }
     }
-    return ['v' => substr(md5(json_encode($pos)), 0, 8), 'pos' => $pos];
+    $r = ['v' => substr(md5(json_encode($pos)), 0, 8), 'pos' => $pos];
+    if ($g = config('adsense_client')) $r['g'] = $g; // ID do editor do AdSense (peças tipo adsense)
+    return $r;
+}
+
+/** O /ads.txt da raiz tem a linha do editor do AdSense salvo no painel? */
+function ads_txt_ok(): bool {
+    $c = config('adsense_client');
+    $f = rtrim($_SERVER['DOCUMENT_ROOT'] ?? '', '/\\') . '/ads.txt';
+    return $c && is_file($f) && str_contains((string)file_get_contents($f), substr($c, 3));
 }
 
 /** Primeira carga: os patrocinadores que já estavam no portal, com as mesmas artes (montadas em HTML) e sem link, como estavam. */

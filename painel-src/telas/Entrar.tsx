@@ -7,7 +7,7 @@ function Cartao({ titulo, sub, children }: { titulo: string; sub?: ReactNode; ch
   return (
     <div className="entrada">
       <div className="entrada__c">
-        <img src="/_portal/marcas/logo-sindicolab-ink.svg" alt="SíndicoLab" width="150" height="25" />
+        <img src="/_portal/marcas/logo-sindicolab-cor.svg" alt="SíndicoLab" width="150" height="25" />
         <h1>{titulo}</h1>
         {sub && <p className="entrada__sub">{sub}</p>}
         {children}

@@ -48,9 +48,11 @@ O `/portal` é um site em PHP dentro do mesmo `public_html`, separado do app Rea
   - `home-lateral`, `home-meio` e `home-fim`;
   - `materia-meio` (depois do 3º parágrafo) e `materia-lateral`;
   - `lista-lateral`.
-- Cada posição sorteia por peso e, quando tem mais de uma peça, faz rodízio a cada 8 s. A mesma marca não abre em dois espaços da mesma página.
+- Cada posição mostra uma peça por página aberta, sorteada de novo a cada visita (mesmo mecanismo da UC): exclusiva > campanha do assunto da página > geral, por peso. A mesma peça e a mesma marca não se repetem na página.
+- As faixas do meio da página inicial (`home-meio`, `home-fim`) ficam centradas com no máximo 970 px de largura (tamanho de billboard).
 - A exibição conta quando metade da peça fica 1 s na tela. O clique conta quando alguém clica.
 - Robôs não contam, e a equipe com o cookie `sl_equipe=1` também não. Nenhum IP é gravado.
+- **Google AdSense:** em Banners, o admin salva o ID do editor (`ca-pub-…`). Isso grava o `/ads.txt` na raiz do site (e apaga quando o ID é tirado). Cada bloco de anúncio do AdSense entra como peça do tipo "Google AdSense" numa campanha (ex.: anunciante "Google AdSense"), com as posições marcadas, e disputa o espaço pelo peso como qualquer patrocinador. O script do Google só carrega quando uma peça dele é sorteada. Cliques dentro do anúncio do Google ficam só no relatório do AdSense.
 
 ## Testar no computador
 ```

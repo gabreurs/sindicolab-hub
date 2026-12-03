@@ -339,3 +339,17 @@ a.tabela__t:hover b{color:var(--azul)}
 .tab-n th{text-align:left;font-size:12px;color:var(--fraco);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--linha)}
 .tab-n td{padding:9px 8px;border-bottom:1px solid var(--linha-2);font-variant-numeric:tabular-nums}
 .tab-n td:first-child{font-weight:500}
+/* AdSense: ID do editor e peças do Google */
+.gads{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:14px 18px;margin-bottom:18px;background:var(--branco);border:1px solid var(--linha);border-radius:var(--r)}
+.gads__t{display:flex;flex-direction:column;gap:2px;flex:1 1 320px}
+.gads__t b{color:var(--tinta)}
+.gads__t small{color:var(--mudo)}
+.gads__t code{font-size:12px;background:var(--linha-2);padding:1px 6px;border-radius:5px}
+.gads__f{display:flex;gap:8px}
+.gads__f input{height:40px;width:250px;padding:0 12px;border:1px solid var(--linha);border-radius:10px;background:#fff}
+.gads>.aviso,.gads>[class*=aviso]{flex-basis:100%}
+.peca-prev--gads{flex-direction:column;align-items:flex-start;justify-content:center;background:repeating-linear-gradient(135deg,#f1f4fa 0 8px,#e8edf6 8px 16px);color:var(--texto)}
+.peca-prev--gads b{font-size:11px;color:var(--tinta)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--linha-2);align-self:flex-start}
+.seg button{height:34px;padding:0 14px;border-radius:9px;font-size:14px;font-weight:500;color:var(--mudo)}
+.seg button.on{background:#fff;color:var(--tinta);box-shadow:0 1px 2px rgba(10,15,31,.12)}

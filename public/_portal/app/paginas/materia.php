@@ -1,5 +1,5 @@
 <?php
-// Página da matéria. $a vem do roteador. Topo curto na faixa escura (banner + título), foto entrando na faixa,
+// Página da matéria. $a vem do roteador. Topo em duas colunas (título e foto lado a lado, tudo na primeira tela),
 // texto com ouvir e tamanho da letra, compartilhar ao lado e coluna com banner e "Agora no portal".
 $temas = $a['cat_slug'] ? [$a['cat_slug']] : []; // campanhas por assunto
 $corpo = limpar_html($a['html']) ?: '<p>' . e($a['resumo']) . '</p>';
@@ -23,7 +23,7 @@ $pessoa = $a['aut_slug'] && !str_contains(mb_strtolower($autor), 'redação') &&
 
 cabecalho([
     'titulo' => $titulo_seo . ' | Portal SíndicoLab', 'og_titulo' => $titulo_seo, 'desc' => $desc, 'canon' => url_materia($a), 'imagem' => $img_abs,
-    'nav' => $a['cat_slug'] ?? '', 'corpo' => 'p-materia', 'artigo' => $a, 'tema' => 'escuro', 'temas' => $temas, 'noindex' => !empty($PREVIA),
+    'nav' => $a['cat_slug'] ?? '', 'corpo' => 'p-materia', 'artigo' => $a, 'temas' => $temas, 'noindex' => !empty($PREVIA),
     'ld' => [ld_org(), [
         '@context' => 'https://schema.org', '@type' => 'NewsArticle', 'mainEntityOfPage' => $url, 'headline' => mb_substr($a['titulo'], 0, 110),
         'description' => $desc, 'image' => [$img_abs], 'datePublished' => $a['publicado_em'], 'dateModified' => $a['atualizado_em'] ?: $a['publicado_em'],
@@ -39,17 +39,19 @@ cabecalho([
 ]);
 ?>
 <?php if (!empty($PREVIA)): ?><div class="previa">Prévia do painel. <?= $a['estado'] === 'publicado' && strtotime($a['publicado_em']) <= time() ? 'Esta matéria está no ar.' : 'Esta matéria ainda não está no ar.' ?> <a href="/portal/painel/materias/<?= (int)$a['id'] ?>">Voltar ao editor</a></div><?php endif ?>
-<article data-artigo="<?= (int)$a['id'] ?>" style="--c:<?= cor_cat($a) ?>">
-  <header class="faixa mat-h"><div class="wrap mat-h__in">
-    <nav class="trilha trilha--claro" aria-label="Você está em"><a href="/portal/">Portal</a><?php if ($a['cat_slug']): ?><span aria-hidden="true">/</span><a href="<?= url_categoria($a['cat_slug']) ?>"><?= e($a['cat_nome']) ?></a><?php endif ?></nav>
-    <h1 class="mat-h__t"><?= e($a['titulo']) ?></h1>
-    <?php if ($a['resumo']): ?><p class="mat-h__r"><?= e($a['resumo']) ?></p><?php endif ?>
-    <div class="por">
-      <span class="por__av" aria-hidden="true"><?= e($ini ?: 'SL') ?></span>
-      <div><b><?= $a['aut_slug'] ? '<a href="' . url_autor($a['aut_slug']) . '">' . e($autor) . '</a>' : e($autor) ?></b>
-        <span>Publicado em <time datetime="<?= e($a['publicado_em']) ?>"><?= e(data_longa($a['publicado_em'])) ?></time></span></div>
-      <span class="por__min"><?= ic('relogio') ?><?= $min ?> min de leitura</span>
+<article data-artigo="<?= (int)$a['id'] ?>">
+  <header class="mat-h"><div class="wrap mat-h__in<?= $a['capa'] ? '' : ' mat-h__in--sem' ?>">
+    <div class="mat-h__txt">
+      <nav class="trilha" aria-label="Você está em"><a href="/portal/">Portal</a><?php if ($a['cat_slug']): ?><span aria-hidden="true">/</span><a href="<?= url_categoria($a['cat_slug']) ?>"><?= e($a['cat_nome']) ?></a><?php endif ?></nav>
+      <h1 class="mat-h__t<?= tam_titulo($a['titulo']) ?>"><?= e($a['titulo']) ?></h1>
+      <?php if ($a['resumo']): ?><p class="mat-h__r"><?= e($a['resumo']) ?></p><?php endif ?>
+      <div class="por">
+        <span class="por__av" aria-hidden="true"><?= e($ini ?: 'SL') ?></span>
+        <div><b><?= $a['aut_slug'] ? '<a href="' . url_autor($a['aut_slug']) . '">' . e($autor) . '</a>' : e($autor) ?></b>
+          <span><time datetime="<?= e($a['publicado_em']) ?>"><?= e(data_longa($a['publicado_em'])) ?></time><i aria-hidden="true"></i><?= ic('relogio') ?><?= $min ?> min de leitura</span></div>
+      </div>
     </div>
+    <?php if ($a['capa']): ?><figure class="mat-capa"><?= capa($a, 'g', true) ?><?php if ($a['capa_alt'] && $a['capa_alt'] !== $a['titulo']): ?><figcaption><?= e($a['capa_alt']) ?></figcaption><?php endif ?></figure><?php endif ?>
   </div></header>
   <div class="wrap mat-corpo">
     <aside class="comp" aria-label="Compartilhar">
@@ -59,7 +61,6 @@ cabecalho([
       <button type="button" data-copiar="<?= e($url) ?>" aria-label="Copiar link"><?= ic('link') ?></button>
     </aside>
     <div class="mat-texto">
-      <?php if ($a['capa']): ?><figure class="mat-capa"><?= capa($a, 'g', true) ?><?php if ($a['capa_alt']): ?><figcaption><?= e($a['capa_alt']) ?></figcaption><?php endif ?></figure><?php endif ?>
       <div class="ouvir">
         <button type="button" class="ouvir__play" data-ouvir aria-pressed="false" aria-label="Ouvir a matéria"><?= ic('play') ?></button>
         <div class="ouvir__txt"><b data-ouvir-rotulo>Ouvir a matéria</b><span>cerca de <?= $min ?> min</span></div>
@@ -67,7 +68,7 @@ cabecalho([
       </div>
       <div class="texto" id="texto"><?= $com_ad ?></div>
       <footer class="mat-pe">
-        <?php if ($a['cat_slug']): ?><a class="pill pill--claro" href="<?= url_categoria($a['cat_slug']) ?>"><?= e($a['cat_nome']) ?></a><?php endif ?>
+        <?php if ($a['cat_slug']): ?><a class="pill" href="<?= url_categoria($a['cat_slug']) ?>"><?= e($a['cat_nome']) ?></a><?php endif ?>
         <a class="news-linha" href="<?= SUBSTACK ?>" target="_blank" rel="noopener"><?= ic('mail') ?><span><b>Gostou?</b> Receba as próximas na newsletter do SíndicoLab.</span></a>
       </footer>
     </div>

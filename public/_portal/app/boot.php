@@ -38,6 +38,7 @@ function db(): PDO|BancoSqlite3 {
     $pdo->exec(file_get_contents(__DIR__ . '/esquema.sql'));
     migrar($pdo);
     semear($pdo);
+    ajustes($pdo);
     return $pdo;
 }
 
@@ -53,6 +54,21 @@ function migrar($pdo): void {
     $art = $colunas('artigos');
     foreach (['frase' => "text not null default ''", 'sinonimos' => "text not null default '[]'", 'seo_nota' => 'integer', 'leitura_nota' => 'integer', 'por' => 'text'] as $c => $tipo) {
         if (!in_array($c, $art, true)) $pdo->exec("alter table artigos add column $c $tipo");
+    }
+}
+
+/** Ajustes de conteúdo que rodam uma vez só (marcados em config). */
+function ajustes($pdo): void {
+    // 03/12: o título da Focus Media tinha 153 caracteres e quebrava a abertura em 5 linhas. Só troca se ainda for o original;
+    // a versão longa vira o título de SEO.
+    if (!$pdo->query("select 1 from config where k = 'ajuste_titulos_1'")->fetch()) {
+        $longo = 'Focus Media acelera no Brasil e coloca o mercado condominial no centro de uma nova disputa por atenção E o crescimento está acima de qualquer expectativa';
+        $pdo->prepare("update artigos set titulo = ?, resumo = ?, seo_titulo = case when coalesce(seo_titulo, '') in ('', ?) then ? else seo_titulo end
+            where slug = 'telas-elevadores-eletromidia' and titulo = ?")
+            ->execute(['Focus Media acelera no Brasil e põe o condomínio no centro da disputa por atenção',
+                'A maior empresa de mídia em elevadores do mundo chegou ao Brasil, e o crescimento está acima de qualquer expectativa.',
+                $longo, 'Focus Media acelera no Brasil e põe o mercado condominial no centro da disputa por atenção', $longo]);
+        $pdo->prepare("insert into config (k, v) values ('ajuste_titulos_1', ?)")->execute([date('c')]);
     }
 }
 

@@ -263,7 +263,24 @@ case 'midia':
     $pos = [];
     foreach (POSICOES as $k => $v) $pos[$k] = $v + ['w' => FORMATOS[$v['formato']]['w'], 'h' => FORMATOS[$v['formato']]['h'], 'formato_nome' => FORMATOS[$v['formato']]['nome']];
     sai(['campanhas' => $camps, 'anunciantes' => q('select * from anunciantes order by nome'), 'posicoes' => $pos,
-        'categorias' => q('select slug, nome from categorias where ativa = 1 order by ordem'), 'hoje' => hoje()]);
+        'categorias' => q('select slug, nome from categorias where ativa = 1 order by ordem'), 'hoje' => hoje(),
+        'adsense' => ['cliente' => config('adsense_client', ''), 'ads_txt' => ads_txt_ok()]]);
+
+/* Google AdSense: o ID do editor (ca-pub-…) vale para o portal todo; cada bloco de anúncio entra como peça do tipo "adsense"
+   numa campanha, e disputa o espaço pelo peso como qualquer patrocinador. Salvar o ID também grava o /ads.txt na raiz. */
+case 'adsense_salvar':
+    exige('admin');
+    $c = strtolower(preg_replace('/\s+/', '', $s('cliente')));
+    if ($c !== '' && preg_match('/^(ca-)?pub-(\d{10,20})$/', $c, $m)) $c = 'ca-pub-' . $m[2];
+    elseif ($c !== '') erro('O ID do editor tem o formato ca-pub-0000000000000000 (está no AdSense, em Conta > Informações da conta).');
+    run("insert into config (k, v) values ('adsense_client', ?) on conflict(k) do update set v = excluded.v", [$c]);
+    $txt = $c ? 'google.com, ' . substr($c, 3) . ", DIRECT, f08c47fec0942fa0\n" : '';
+    $raiz = rtrim($_SERVER['DOCUMENT_ROOT'] ?? '', '/\\');
+    $gravou = $raiz && $c ? @file_put_contents($raiz . '/ads.txt', $txt) !== false : false;
+    // desligou: tira o ads.txt só se for o que o painel gravou (uma linha do Google e nada mais)
+    if (!$c && $raiz && is_file($raiz . '/ads.txt') && preg_match('/^google\.com, pub-\d+, DIRECT, f08c47fec0942fa0\s*$/', (string)file_get_contents($raiz . '/ads.txt'))) @unlink($raiz . '/ads.txt');
+    sai(['ok' => 1, 'cliente' => $c, 'ads_txt' => $c ? ($gravou && ads_txt_ok()) : false]);
+
 
 case 'campanha_salvar':
     $u = exige('editor', 'midia');
@@ -291,9 +308,13 @@ case 'peca_salvar':
     if ($link !== '' && !preg_match('#^(https?://|/)#', $link)) $link = 'https://' . $link;
     $id = (int)($in['id'] ?? 0);
     $velha = $id ? q1('select * from pecas where id = ?', [$id]) : null;
-    $tipo = $velha['tipo'] ?? 'imagem';
+    $tipo = $velha['tipo'] ?? ($s('tipo') === 'adsense' ? 'adsense' : 'imagem');
     $arte = $tipo === 'composta' ? $velha['arte'] : $s('arte');
-    if ($arte === '') erro('Envie a arte.');
+    if ($tipo === 'adsense') {
+        $arte = preg_replace('/\D/', '', $arte);
+        if (!preg_match('/^\d{6,14}$/', $arte)) erro('Informe o ID do bloco de anúncio (o número de data-ad-slot, no AdSense em Anúncios > Por bloco de anúncios).');
+        if (!config('adsense_client')) erro('Salve antes o ID do editor do AdSense (ca-pub-…), no topo desta tela.');
+    } elseif ($arte === '') erro('Envie a arte.');
     $dados = [$cid, $s('nome') ?: 'Peça', $tipo, $arte, $s('arte_movel') ?: null, $link ?: null, (int)($in['w'] ?? 0), (int)($in['h'] ?? 0), json_encode($pos), json_encode($temas), in_array($s('situacao'), ['ativa', 'pausada'], true) ? $s('situacao') : 'ativa'];
     if ($velha) run('update pecas set campanha_id = ?, nome = ?, tipo = ?, arte = ?, arte_movel = ?, link = ?, w = ?, h = ?, posicoes = ?, temas = ?, situacao = ? where id = ?', [...$dados, $id]);
     else { run('insert into pecas (campanha_id, nome, tipo, arte, arte_movel, link, w, h, posicoes, temas, situacao) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', $dados); $id = (int)db()->lastInsertId(); }

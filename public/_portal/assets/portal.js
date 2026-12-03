@@ -50,7 +50,17 @@
     for (const c of camp.values()) { n -= c.p; if (n < 0) { esc = c; break; } }
     return esc.l[Math.floor(Math.random() * esc.l.length)];
   };
+  // AdSense: um script só por página, carregado na primeira peça do Google sorteada
+  let gads = '';
+  const carregaGads = () => {
+    if (!gads || document.querySelector('script[data-gads]')) return;
+    const sc = document.createElement('script');
+    sc.async = true; sc.crossOrigin = 'anonymous'; sc.dataset.gads = '1';
+    sc.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(gads);
+    document.head.appendChild(sc);
+  };
   const html = (p, pos) => {
+    if (p.k === 'adsense') return `<div class="peca peca--gads" data-i="${p.i}"><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(gads)}" data-ad-slot="${esc(p.s)}" data-ad-format="${pos === 'materia-meio' ? 'fluid' : 'auto'}"${pos === 'materia-meio' ? ' data-ad-layout="in-article"' : ''} data-full-width-responsive="true"></ins></div>`;
     const tag = p.l ? 'a' : 'div';
     const at = p.l ? ` href="${esc(p.l)}"${/^https?:/.test(p.l) ? ' target="_blank" rel="noopener sponsored"' : ''}` : '';
     let dentro;
@@ -82,14 +92,23 @@
   const preencher = (slot, lista) => {
     const pos = slot.dataset.pos;
     const temas = (slot.dataset.temas || '').split(' ').filter(Boolean);
-    const x = lista && lista.length ? sortear(lista, temas) : null;
+    // sem o ID do editor salvo no painel, as peças do AdSense ficam de fora do sorteio
+    const x = lista && lista.length ? sortear(gads ? lista : lista.filter((y) => y.k !== 'adsense'), temas) : null;
     if (!x) { slot.hidden = true; return; }
     usadas.add(x.i); marcas.add(x.a);
     const caixa = $('.ad__box', slot);
     caixa.innerHTML = html(x, pos).replace('class="peca', 'class="peca on');
     slot.classList.add('cheio');
+    if (x.k === 'adsense') {
+      slot.classList.add('ad--gads');
+      const r = caixa.getBoundingClientRect();
+      const ar = (caixa.style.aspectRatio || '').split('/').map(Number);
+      if (ar.length === 2 && ar[0]) slot.style.setProperty('--min', Math.round(r.width * ar[1] / ar[0]) + 'px');
+      carregaGads();
+      try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
+    }
     slot.setAttribute('aria-label', 'Publicidade: ' + x.a);
-    const img = x.k === 'composta' ? null : $('img', caixa);
+    const img = x.k === 'composta' || x.k === 'adsense' ? null : $('img', caixa);
     const v = { x, pos, img, dentro: false, t: 0, ok: 0, cl: 0 };
     vivos.set(slot, v);
     if (img) img.addEventListener('load', () => testar(slot));
@@ -110,6 +129,7 @@
   const slots = $$('[data-pos]');
   if (slots.length) {
     fetch('/portal/api/pecas', { credentials: 'same-origin', cache: 'no-store' }).then((r) => r.json()).then((inv) => {
+      gads = inv.g || '';
       slots.forEach((s) => preencher(s, (inv.pos || {})[s.dataset.pos]));
       // ?banner=ID: leva a tela até o banner, para print
       if (mostra) setTimeout(() => { for (const [s, v] of vivos) if (v.x.i === mostra && s.offsetParent) { s.scrollIntoView({ block: 'center' }); break; } }, 600);

@@ -13,7 +13,7 @@ function kicker(array $a, bool $link = true): string {
 
 function capa(array $a, string $tam = 'm', bool $prioridade = false): string {
     $src = $a['capa'] ?? null;
-    if (!$src) return '<span class="ph" aria-hidden="true"><img src="/_portal/marcas/logo-sindicolab-white.svg" alt="" width="120" height="20"></span>';
+    if (!$src) return '<span class="ph" aria-hidden="true"><img src="/_portal/marcas/simbolo-sindicolab-branco.svg" alt="" width="40" height="42"></span>';
     if (str_contains($src, 'images.unsplash.com')) {
         $w = ['g' => 1400, 'm' => 800, 'p' => 320][$tam] ?? 800;
         $src = preg_replace('/([?&])w=\d+/', '$1w=' . $w, $src);
@@ -28,6 +28,9 @@ function meta(array $a, bool $autor = false): string {
     if ($autor && !empty($a['aut_nome'])) $p[] = '<span>' . e($a['aut_nome']) . '</span>';
     return $p ? '<div class="meta">' . implode('<i aria-hidden="true"></i>', $p) . '</div>' : '';
 }
+
+/** Classe do título pelo tamanho: título longo ganha letra menor em vez de virar um paredão. */
+function tam_titulo(string $t): string { $n = mb_strlen($t); return $n > 100 ? ' t-xl' : ($n > 70 ? ' t-l' : ''); }
 
 /** Cartão: foto em cima, editoria, título e (opcional) linha fina. */
 function cartao(array $a, string $h = 'h3', bool $resumo = false, bool $autor = false): string {
@@ -66,7 +69,7 @@ function cabecalho(array $o): void {
 <meta name="description" content="<?= e($desc) ?>">
 <link rel="canonical" href="<?= e($canon) ?>">
 <?php if (!empty($o['noindex'])): ?><meta name="robots" content="noindex, follow"><?php else: ?><meta name="robots" content="index, follow, max-image-preview:large"><?php endif ?>
-<meta name="theme-color" content="#0a0f1f">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:site_name" content="SíndicoLab">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:type" content="<?= isset($o['artigo']) ? 'article' : 'website' ?>">
@@ -81,7 +84,9 @@ function cabecalho(array $o): void {
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <link rel="alternate" type="application/rss+xml" title="Portal SíndicoLab" href="/portal/feed.xml">
-<link rel="preload" href="/fonts/Inter-Variable.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..700&display=swap">
 <link rel="stylesheet" href="<?= v('portal.css') ?>">
 <?php foreach ($o['ld'] ?? [] as $ld): ?><script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <?php endforeach ?>
@@ -102,7 +107,7 @@ function cabecalho(array $o): void {
 
 <header class="hd"><div class="wrap hd__in">
   <button class="hd__btn hd__menu" type="button" aria-label="Abrir menu" aria-controls="gaveta" aria-expanded="false" data-abrir><?= ic('menu') ?></button>
-  <a class="hd__logo" href="/portal/" aria-label="Portal SíndicoLab, página inicial"><img src="/_portal/marcas/logo-sindicolab-ink.svg" alt="SíndicoLab" width="160" height="27"><span>Portal</span></a>
+  <a class="hd__logo" href="/portal/" aria-label="Portal SíndicoLab, página inicial"><img src="/_portal/marcas/logo-sindicolab-cor.svg" alt="SíndicoLab" width="150" height="25"><span>Portal</span></a>
   <nav class="hd__nav" aria-label="Portal">
     <a href="/portal/ultimas" <?= $nav === 'ultimas' ? 'aria-current="page"' : '' ?>>Últimas</a>
     <div class="hd__drop"><button type="button" aria-expanded="false" aria-controls="drop-eds" data-drop>Editorias<?= ic('baixo') ?></button>
@@ -113,7 +118,7 @@ function cabecalho(array $o): void {
     <a href="/materiais">Materiais</a>
   </nav>
   <form class="hd__busca" action="/portal/busca" role="search"><?= ic('busca') ?><label class="sr" for="q">Buscar no portal</label><input id="q" name="q" type="search" placeholder="Buscar" value="<?= e($o['busca'] ?? '') ?>" autocomplete="off"><kbd>/</kbd></form>
-  <a class="btn btn--amb hd__news" href="<?= SUBSTACK ?>" target="_blank" rel="noopener">Newsletter</a>
+  <a class="btn btn--azul hd__news" href="<?= SUBSTACK ?>" target="_blank" rel="noopener">Newsletter</a>
   <a class="hd__btn hd__lupa" href="/portal/busca" aria-label="Buscar"><?= ic('busca') ?></a>
 </div></header>
 <nav class="eds" aria-label="Editorias"><div class="eds__in">
@@ -127,7 +132,7 @@ function cabecalho(array $o): void {
 <div class="gaveta" id="gaveta" hidden>
   <div class="gaveta__fundo" data-fechar></div>
   <aside class="gaveta__painel" aria-label="Menu">
-    <div class="gaveta__top"><img src="/_portal/marcas/logo-sindicolab-ink.svg" alt="SíndicoLab" width="130" height="22"><button type="button" class="gaveta__x" aria-label="Fechar menu" data-fechar><?= ic('x') ?></button></div>
+    <div class="gaveta__top"><img src="/_portal/marcas/logo-sindicolab-cor.svg" alt="SíndicoLab" width="130" height="21"><button type="button" class="gaveta__x" aria-label="Fechar menu" data-fechar><?= ic('x') ?></button></div>
     <form action="/portal/busca" role="search" class="gaveta__busca"><input name="q" type="search" placeholder="Buscar notícias" aria-label="Buscar notícias"><button type="submit" aria-label="Buscar"><?= ic('busca') ?></button></form>
     <p class="gaveta__h">Portal</p>
     <nav class="gaveta__l"><a href="/portal/">Início do portal</a><a href="/portal/ultimas">Últimas notícias</a><a href="/portal/autores">Autores</a></nav>
@@ -135,7 +140,7 @@ function cabecalho(array $o): void {
     <nav class="gaveta__l gaveta__eds"><?php foreach ($eds as $c): ?><a href="<?= url_categoria($c['slug']) ?>" style="--c:<?= e($c['cor']) ?>"><?= e($c['nome']) ?><small><?= (int)$c['n'] ?></small></a><?php endforeach ?></nav>
     <p class="gaveta__h">SíndicoLab</p>
     <nav class="gaveta__l"><a href="/">Início do site</a><a href="/academy">Academy</a><a href="/materiais">Materiais</a><a href="/eventos">Eventos</a><a href="/quem-somos">Quem somos</a><a href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie no portal</a></nav>
-    <a class="btn btn--amb gaveta__news" href="<?= SUBSTACK ?>" target="_blank" rel="noopener"><?= ic('mail') ?>Assinar a newsletter</a>
+    <a class="btn btn--azul gaveta__news" href="<?= SUBSTACK ?>" target="_blank" rel="noopener"><?= ic('mail') ?>Assinar a newsletter</a>
   </aside>
 </div>
 <main id="conteudo" tabindex="-1">
@@ -148,10 +153,10 @@ function rodape(): void {
 </main>
 <footer class="ft">
   <div class="wrap ft__in">
-    <div class="ft__marca"><img src="/_portal/marcas/logo-sindicolab-white.svg" alt="SíndicoLab" width="160" height="27" loading="lazy">
+    <div class="ft__marca"><img src="/_portal/marcas/logo-sindicolab-cor-branco.svg" alt="SíndicoLab" width="160" height="26" loading="lazy">
       <p>Notícias, análises e bastidores do mercado condominial, para quem faz o condomínio funcionar.</p>
       <div class="ft__redes"><a href="<?= INSTAGRAM ?>" target="_blank" rel="noopener" aria-label="Instagram"><?= ic('insta') ?></a><a href="<?= YOUTUBE ?>" target="_blank" rel="noopener" aria-label="YouTube"><?= ic('yt') ?></a><a href="<?= LINKEDIN ?>" target="_blank" rel="noopener" aria-label="LinkedIn"><?= ic('in') ?></a><a href="<?= SUBSTACK ?>" target="_blank" rel="noopener" aria-label="Newsletter no Substack"><?= ic('mail') ?></a></div>
-      <a class="btn btn--amb" href="<?= SUBSTACK ?>" target="_blank" rel="noopener">Assinar a newsletter</a></div>
+      <a class="btn btn--azul" href="<?= SUBSTACK ?>" target="_blank" rel="noopener"><?= ic('mail') ?>Assinar a newsletter</a></div>
     <nav class="ft__col ft__col--eds" aria-label="Editorias"><b>Editorias</b><div><?php foreach ($eds as $c): ?><a href="<?= url_categoria($c['slug']) ?>"><?= e($c['nome']) ?></a><?php endforeach ?></div></nav>
     <nav class="ft__col" aria-label="Portal"><b>Portal</b><a href="/portal/ultimas">Últimas notícias</a><a href="/portal/autores">Autores</a><a href="/portal/feed.xml">Feed RSS</a><a href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie</a><a href="<?= e(wa('Olá, Rafael! Vim pelo Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Fale com a redação</a></nav>
     <nav class="ft__col" aria-label="SíndicoLab"><b>SíndicoLab</b><a href="/">Início do site</a><a href="/academy">Academy</a><a href="/materiais">Materiais</a><a href="/eventos">Eventos</a><a href="/quem-somos">Quem somos</a></nav>
@@ -203,10 +208,10 @@ function pilulas(string $atual = ''): string {
 
 /** Caixa da newsletter (lateral). */
 function caixa_news(): string {
-    return '<section class="cx-news"><span class="olho">Newsletter SíndicoLab</span><h2>O que importa para o condomínio, toda semana</h2><p>O resumo das notícias no seu e-mail.</p><a class="btn btn--amb" href="' . SUBSTACK . '" target="_blank" rel="noopener">' . ic('mail') . 'Assinar grátis</a></section>';
+    return '<section class="cx-news"><span class="olho">Newsletter</span><h2>O que importa para o condomínio, toda semana</h2><p>O resumo das notícias no seu e-mail, sem spam.</p><a class="btn btn--azul" href="' . SUBSTACK . '" target="_blank" rel="noopener">' . ic('mail') . 'Assinar grátis</a></section>';
 }
 
 function ld_org(): array {
     return ['@context' => 'https://schema.org', '@type' => 'NewsMediaOrganization', '@id' => SITE . '/#organization', 'name' => 'SíndicoLab', 'url' => SITE . '/',
-        'logo' => ['@type' => 'ImageObject', 'url' => SITE . '/brand/logo-sindicolab-ink.svg'], 'sameAs' => [INSTAGRAM, YOUTUBE, LINKEDIN, SUBSTACK]];
+        'logo' => ['@type' => 'ImageObject', 'url' => SITE . '/_portal/marcas/logo-sindicolab-cor.svg'], 'sameAs' => [INSTAGRAM, YOUTUBE, LINKEDIN, SUBSTACK]];
 }
