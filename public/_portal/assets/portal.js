@@ -197,33 +197,33 @@
   gav?.addEventListener('click', (e) => { if (e.target.closest('[data-fechar]')) fecha(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && gav && !gav.hidden) fecha(); });
 
-  /* ---------- carrossel da abertura: 7 s por manchete, sem pausar no mouse (pedido do Bruno); para fora da tela ---------- */
+  /* ---------- manchete: rodízio de 7 s (pedido do Bruno: não pausa com o mouse em cima; para fora da tela) ----------
+     A foto e o texto trocam juntos; as abas numeradas mostram o tempo de cada manchete. */
   const palco = $('[data-palco]');
   if (palco) {
     const itens = $$('.palco__item', palco);
-    const num = $('[data-n]', palco);
-    const barra = $('.palco__barra i', palco);
+    const fotos = $$('.palco__img', palco);
+    const abas = $$('[data-ir]', palco);
     let i = 0; let t = 0; let visivel = true;
-    const corre = () => { if (!barra || reduz) return; barra.classList.remove('anda'); void barra.offsetWidth; barra.classList.add('anda'); };
     const mostra = (n) => {
-      const ant = itens[i]; i = (n + itens.length) % itens.length; const nova = itens[i];
-      if (ant !== nova) {
-        ant.classList.remove('on'); ant.setAttribute('aria-hidden', 'true'); $$('a', ant).forEach((a) => a.setAttribute('tabindex', '-1'));
-        nova.classList.add('on'); nova.removeAttribute('aria-hidden'); $$('a', nova).forEach((a) => { if (!a.classList.contains('palco__img')) a.removeAttribute('tabindex'); });
-        const img = $('img[loading=lazy]', nova); if (img) img.loading = 'eager';
+      const ant = i; i = (n + itens.length) % itens.length;
+      if (ant !== i) {
+        itens[ant].classList.remove('on'); itens[ant].setAttribute('aria-hidden', 'true'); $$('a', itens[ant]).forEach((a) => a.setAttribute('tabindex', '-1'));
+        itens[i].classList.add('on'); itens[i].removeAttribute('aria-hidden'); $$('a', itens[i]).forEach((a) => a.removeAttribute('tabindex'));
+        if (fotos[ant]) fotos[ant].classList.remove('on');
+        if (fotos[i]) { fotos[i].classList.add('on'); const img = $('img[loading=lazy]', fotos[i]); if (img) img.loading = 'eager'; }
       }
-      if (num) num.textContent = String(i + 1).padStart(2, '0');
-      corre();
+      // a barra da aba recomeça a cada troca
+      abas.forEach((b) => b.setAttribute('aria-selected', 'false'));
+      if (abas[i]) { void abas[i].offsetWidth; abas[i].setAttribute('aria-selected', 'true'); }
     };
-    const roda = () => { clearInterval(t); if (itens.length > 1 && !reduz) t = setInterval(() => { if (visivel && document.visibilityState === 'visible') mostra(i + 1); }, 7000); corre(); };
-    $('[data-prox]', palco)?.addEventListener('click', () => { mostra(i + 1); roda(); });
-    $('[data-ant]', palco)?.addEventListener('click', () => { mostra(i - 1); roda(); });
+    const roda = () => { clearInterval(t); if (itens.length > 1 && !reduz) t = setInterval(() => { if (visivel && document.visibilityState === 'visible') mostra(i + 1); }, 7000); };
+    abas.forEach((b) => b.addEventListener('click', () => { mostra(+b.dataset.ir); roda(); }));
     let x0 = null;
     palco.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') x0 = e.clientX; });
     palco.addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 40) { mostra(dx < 0 ? i + 1 : i - 1); roda(); } });
-    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { visivel = en.isIntersecting; }).observe(palco);
-    // carrega as outras fotos depois da primeira
-    addEventListener('load', () => $$('.palco__item img[loading=lazy]', palco).forEach((im) => (im.loading = 'eager')));
+    if ('IntersectionObserver' in window) new IntersectionObserver(([en]) => { visivel = en.isIntersecting; palco.classList.toggle('parado', !visivel); }).observe(palco);
+    addEventListener('load', () => $$('.palco__img img[loading=lazy]', palco).forEach((im) => (im.loading = 'eager')));
     roda();
   }
 

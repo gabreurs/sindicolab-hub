@@ -59,7 +59,7 @@ function cabecalho(array $o): void {
     $nav = $o['nav'] ?? '';
     $tema = $o['tema'] ?? 'claro'; // escuro: o topo (banner) entra na faixa azul-marinho junto com a abertura
     $eds = editorias();
-    $tk = recentes(8);
+    $tk = recentes(1);
     ?><!doctype html>
 <html lang="pt-BR">
 <head>
@@ -86,7 +86,7 @@ function cabecalho(array $o): void {
 <link rel="alternate" type="application/rss+xml" title="Portal SíndicoLab" href="/portal/feed.xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="<?= v('portal.css') ?>">
 <?php foreach ($o['ld'] ?? [] as $ld): ?><script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <?php endforeach ?>
@@ -98,10 +98,9 @@ function cabecalho(array $o): void {
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <div class="progress" id="progress" aria-hidden="true"></div>
 
-<div class="tk" role="region" aria-label="Últimas do portal"><div class="wrap tk__in">
+<div class="tk" role="region" aria-label="Portal SíndicoLab"><div class="wrap tk__in">
   <span class="tk__data"><?= e(hoje_extenso()) ?></span>
-  <span class="tk__agora">Agora</span>
-  <div class="tk__vp"><div class="tk__trilho"><?php for ($r = 0; $r < 2; $r++): foreach ($tk as $a): ?><a href="<?= url_materia($a) ?>"<?= $r ? ' tabindex="-1" aria-hidden="true"' : '' ?>><?php if ($a['cat_nome']): ?><b><?= e($a['cat_nome']) ?></b><?php endif ?><?= e($a['titulo']) ?></a><?php endforeach; endfor ?></div></div>
+  <?php if ($tk): ?><a class="tk__ult" href="<?= url_materia($tk[0]) ?>"><span>Atualizado <?= e(quando($tk[0]['publicado_em'])) ?></span><?= e($tk[0]['titulo']) ?></a><?php endif ?>
   <nav class="tk__redes" aria-label="Redes sociais"><a href="<?= INSTAGRAM ?>" target="_blank" rel="noopener" aria-label="Instagram"><?= ic('insta') ?></a><a href="<?= YOUTUBE ?>" target="_blank" rel="noopener" aria-label="YouTube"><?= ic('yt') ?></a><a href="<?= LINKEDIN ?>" target="_blank" rel="noopener" aria-label="LinkedIn"><?= ic('in') ?></a><a class="tk__anuncie" href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie</a></nav>
 </div></div>
 

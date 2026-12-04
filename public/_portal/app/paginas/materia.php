@@ -45,11 +45,12 @@ cabecalho([
       <nav class="trilha" aria-label="Você está em"><a href="/portal/">Portal</a><?php if ($a['cat_slug']): ?><span aria-hidden="true">/</span><a href="<?= url_categoria($a['cat_slug']) ?>"><?= e($a['cat_nome']) ?></a><?php endif ?></nav>
       <h1 class="mat-h__t<?= tam_titulo($a['titulo']) ?>"><?= e($a['titulo']) ?></h1>
       <?php if ($a['resumo']): ?><p class="mat-h__r"><?= e($a['resumo']) ?></p><?php endif ?>
-      <div class="por">
-        <span class="por__av" aria-hidden="true"><?= e($ini ?: 'SL') ?></span>
-        <div><b><?= $a['aut_slug'] ? '<a href="' . url_autor($a['aut_slug']) . '">' . e($autor) . '</a>' : e($autor) ?></b>
-          <span><time datetime="<?= e($a['publicado_em']) ?>"><?= e(data_longa($a['publicado_em'])) ?></time><i aria-hidden="true"></i><?= ic('relogio') ?><?= $min ?> min de leitura</span></div>
-      </div>
+      <dl class="ficha">
+        <div><dt>Por</dt><dd><?= $a['aut_slug'] ? '<a href="' . url_autor($a['aut_slug']) . '">' . e($autor) . '</a>' : e($autor) ?></dd></div>
+        <div><dt>Publicado</dt><dd><time datetime="<?= e($a['publicado_em']) ?>"><?= e(data_curta($a['publicado_em'])) ?></time></dd></div>
+        <div><dt>Leitura</dt><dd><?= $min ?> min</dd></div>
+        <?php if ($a['cat_slug']): ?><div><dt>Editoria</dt><dd><a href="<?= url_categoria($a['cat_slug']) ?>"><?= e($a['cat_nome']) ?></a></dd></div><?php endif ?>
+      </dl>
     </div>
     <?php if ($a['capa']): ?><figure class="mat-capa"><?= capa($a, 'g', true) ?><?php if ($a['capa_alt'] && $a['capa_alt'] !== $a['titulo']): ?><figcaption><?= e($a['capa_alt']) ?></figcaption><?php endif ?></figure><?php endif ?>
   </div></header>
@@ -74,7 +75,7 @@ cabecalho([
     </div>
     <aside class="mat-lado">
       <?= slot('materia-lateral', '', $temas) ?>
-      <?php if ($recentes): ?><section class="lado-lista" aria-labelledby="rec-t"><h2 id="rec-t"><span class="pulso" aria-hidden="true"></span>Agora no portal</h2><?php foreach (array_slice($recentes, 0, 5) as $x) echo linha($x, 'h3', true); ?></section><?php endif ?>
+      <?php if ($recentes): ?><section class="lado-lista" aria-labelledby="rec-t"><h2 id="rec-t">Últimas do portal</h2><?php foreach (array_slice($recentes, 0, 5) as $x) echo linha($x, 'h3', true); ?></section><?php endif ?>
     </aside>
   </div>
 </article>
