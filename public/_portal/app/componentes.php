@@ -98,28 +98,21 @@ function cabecalho(array $o): void {
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 <div class="progress" id="progress" aria-hidden="true"></div>
 
-<div class="tk" role="region" aria-label="Últimas do portal"><div class="wrap tk__in">
-  <span class="tk__data"><?= e(hoje_extenso()) ?></span>
-  <span class="tk__agora">Agora</span>
-  <div class="tk__vp"><div class="tk__trilho"><?php for ($r = 0; $r < 2; $r++): foreach ($tk as $a): ?><a href="<?= url_materia($a) ?>"<?= $r ? ' tabindex="-1" aria-hidden="true"' : '' ?>><?php if ($a['cat_nome']): ?><b><?= e($a['cat_nome']) ?></b><?php endif ?><?= e($a['titulo']) ?></a><?php endforeach; endfor ?></div></div>
-  <nav class="tk__redes" aria-label="Redes sociais"><a href="<?= INSTAGRAM ?>" target="_blank" rel="noopener" aria-label="Instagram"><?= ic('insta') ?></a><a href="<?= YOUTUBE ?>" target="_blank" rel="noopener" aria-label="YouTube"><?= ic('yt') ?></a><a href="<?= LINKEDIN ?>" target="_blank" rel="noopener" aria-label="LinkedIn"><?= ic('in') ?></a><a class="tk__anuncie" href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie</a></nav>
-</div></div>
-
 <header class="hd"><div class="wrap hd__in">
   <button class="hd__btn hd__menu" type="button" aria-label="Abrir menu" aria-controls="gaveta" aria-expanded="false" data-abrir><?= ic('menu') ?></button>
   <a class="hd__logo" href="/portal/" aria-label="Portal SíndicoLab, página inicial"><img src="/_portal/marcas/logo-sindicolab-cor.svg" alt="SíndicoLab" width="150" height="25"><span>Portal</span></a>
   <nav class="hd__nav" aria-label="Portal">
     <a href="/portal/ultimas" <?= $nav === 'ultimas' ? 'aria-current="page"' : '' ?>>Últimas</a>
     <div class="hd__drop"><button type="button" aria-expanded="false" aria-controls="drop-eds" data-drop>Editorias<?= ic('baixo') ?></button>
-      <div class="hd__menu-eds" id="drop-eds" hidden><?php foreach ($eds as $c): ?><a href="<?= url_categoria($c['slug']) ?>" style="--c:<?= e($c['cor']) ?>"><span><?= e($c['nome']) ?></span><small><?= (int)$c['n'] ?></small></a><?php endforeach ?></div></div>
+      <div class="hd__menu-eds" id="drop-eds" hidden><?php foreach ($eds as $c): ?><a href="<?= url_categoria($c['slug']) ?>"><span><?= e($c['nome']) ?></span><small><?= (int)$c['n'] ?></small></a><?php endforeach ?></div></div>
     <a href="/portal/autores" <?= $nav === 'autores' ? 'aria-current="page"' : '' ?>>Autores</a>
-    <a href="/eventos">Eventos</a>
     <a href="/academy">Academy</a>
+    <a href="/eventos">Eventos</a>
     <a href="/materiais">Materiais</a>
   </nav>
-  <form class="hd__busca" action="/portal/busca" role="search"><?= ic('busca') ?><label class="sr" for="q">Buscar no portal</label><input id="q" name="q" type="search" placeholder="Buscar" value="<?= e($o['busca'] ?? '') ?>" autocomplete="off"><kbd>/</kbd></form>
-  <a class="btn btn--azul hd__news" href="<?= SUBSTACK ?>" target="_blank" rel="noopener">Newsletter</a>
-  <a class="hd__btn hd__lupa" href="/portal/busca" aria-label="Buscar"><?= ic('busca') ?></a>
+  <form class="hd__busca" action="/portal/busca" role="search"><?= ic('busca') ?><label class="sr" for="q">Buscar no portal</label><input id="q" name="q" type="search" placeholder="Buscar" value="<?= e($o['busca'] ?? '') ?>" autocomplete="off"></form>
+  <a class="hd__lupa hd__btn" href="/portal/busca" aria-label="Buscar"><?= ic('busca') ?></a>
+  <a class="btn btn--tinta hd__news" href="<?= SUBSTACK ?>" target="_blank" rel="noopener"><?= ic('mail') ?>Newsletter</a>
 </div></header>
 <nav class="eds" aria-label="Editorias"><div class="eds__in">
   <a href="/portal/" <?= $nav === 'home' ? 'aria-current="page"' : '' ?>>Início</a>
@@ -127,7 +120,7 @@ function cabecalho(array $o): void {
   <?php foreach ($eds as $c): ?><a href="<?= url_categoria($c['slug']) ?>" <?= $nav === $c['slug'] ? 'aria-current="page"' : '' ?>><?= e($c['nome']) ?></a><?php endforeach ?>
   <a href="/portal/autores" <?= $nav === 'autores' ? 'aria-current="page"' : '' ?>>Autores</a>
 </div></nav>
-<div class="topo topo--<?= e($tema) ?>"><div class="wrap"><?= slot('topo', '', $o['temas'] ?? []) ?></div></div>
+<div class="topo"><div class="wrap"><?= slot('topo', '', $o['temas'] ?? []) ?></div></div>
 
 <div class="gaveta" id="gaveta" hidden>
   <div class="gaveta__fundo" data-fechar></div>

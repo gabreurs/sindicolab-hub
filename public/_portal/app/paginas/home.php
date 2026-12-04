@@ -1,7 +1,8 @@
 <?php
-// Página inicial do portal. Ritmo de portal (dicas do Bruno): banner de topo, manchete inteira na primeira tela, muita notícia
-// por tela com uma foto grande e o resto em miniatura, e um formato só dentro de cada lista.
-// Ordem: abertura (carrossel + fila + mais lidas), últimas, banner, editorias, temas, Academy, patrocinadores, banner final.
+// Página inicial do portal. Identidade do próprio site SíndicoLab (cabeçalho de vidro, fundo lavanda com brilho, cartões
+// brancos arredondados, degradê azul → violeta, ciano nas chamadas, rodapé azul-noite), com a densidade e o acabamento técnico
+// de um portal (toques do Bruno): banner de topo logo abaixo do menu; manchete inteira na primeira tela; uma foto grande por
+// bloco e o resto miniatura ou só título; no computador, imagem e texto menores e mais chamadas por tela.
 require_once __DIR__ . '/../cursos.php';
 $todas = recentes(60);
 if (!$todas) {
@@ -22,26 +23,23 @@ $pega = function (int $n, ?callable $f = null) use (&$todas, &$usados): array {
 };
 $palco = $pega(1, fn($a) => (int)$a['destaque'] === 1);
 $palco = array_merge($palco, $pega(5 - count($palco)));
-$fila = $pega(4);
-// coluna da direita: as mais lidas de verdade; sem leitura suficiente ainda, as seguintes da fila
-$lidas = mais_lidas(5);
-$titulo_lidas = $lidas ? 'Mais lidas' : 'Em destaque';
-if (!$lidas) $lidas = $pega(5);
+$lado = $pega(4);
 $ult_lead = $pega(1);
-$ult_linhas = $pega(5);
-$ult_topicos = $pega(6);
+$ult_linhas = $pega(6);
+$lidas = mais_lidas(5);
+$titulo_lidas = $lidas ? 'Mais lidas' : 'Para ler agora';
+if (!$lidas) $lidas = $pega(5);
 
 $eds = array_values(array_filter(editorias(), fn($c) => $c['n'] >= 2));
 usort($eds, fn($x, $y) => $y['n'] <=> $x['n'] ?: strcmp($y['ultima'], $x['ultima']));
-// três editorias, cada uma só com matéria que ainda não apareceu na página (a manchete não se repete na coluna)
-// (com pouca matéria no portal, cai para "só não repetir a manchete em destaque")
+// três editorias só com matéria que ainda não apareceu; com pouca matéria no portal, só não repete a manchete
 $monta = function (array $fora, int $min) use ($eds): array {
     $b = [];
     foreach ($eds as $c) {
         if (count($b) === 3) break;
         $l = array_values(array_filter(da_categoria($c['slug'], 12), fn($a) => !isset($fora[$a['id']])));
         if (count($l) < $min) continue;
-        $l = array_slice($l, 0, 6);
+        $l = array_slice($l, 0, 4);
         foreach ($l as $a) $fora[$a['id']] = 1;
         $b[] = [$c, $l];
     }
@@ -49,13 +47,8 @@ $monta = function (array $fora, int $min) use ($eds): array {
 };
 $blocos = $monta($usados, 3);
 if (count($blocos) < 3) $blocos = $monta([$palco[0]['id'] => 1], 2);
-// temas: as editorias com mais matéria, em número que fecha a grade (4 por linha)
-$temas = editorias();
-usort($temas, fn($x, $y) => $y['n'] <=> $x['n'] ?: strcmp($y['ultima'], $x['ultima']));
-$nt = count($temas) >= 8 ? min(16, count($temas) - count($temas) % 4) : count($temas);
-$temas = array_slice($temas, 0, $nt);
-$ultima_de = [];
-foreach ($temas as $c) $ultima_de[$c['slug']] = da_categoria($c['slug'], 1)[0] ?? null;
+$todas_eds = editorias();
+usort($todas_eds, fn($x, $y) => $y['n'] <=> $x['n'] ?: strcmp($y['ultima'], $x['ultima']));
 
 cabecalho([
     'titulo' => NOME . ': notícias do mercado condominial',
@@ -67,7 +60,7 @@ cabecalho([
 ?>
 <h1 class="sr">Portal SíndicoLab: notícias do mercado condominial</h1>
 
-<section class="abre-sec" aria-label="Manchetes"><div class="wrap abre">
+<section class="abre" aria-label="Manchetes"><div class="wrap abre__in">
   <div class="palco" data-palco>
     <?php foreach ($palco as $i => $a): ?>
     <article class="palco__item<?= $i ? '' : ' on' ?>"<?= $i ? ' aria-hidden="true"' : '' ?>>
@@ -80,69 +73,64 @@ cabecalho([
     </article>
     <?php endforeach ?>
     <?php if (count($palco) > 1): ?>
-    <div class="palco__nav"><button type="button" data-ant aria-label="Manchete anterior"><?= ic('volta') ?></button><span><b data-n>01</b> / <?= sprintf('%02d', count($palco)) ?></span><button type="button" data-prox aria-label="Próxima manchete"><?= ic('seta') ?></button></div>
+    <div class="palco__nav"><button type="button" data-ant aria-label="Manchete anterior"><?= ic('volta') ?></button><span class="palco__pts" aria-hidden="true"><?php foreach ($palco as $i => $a): ?><i<?= $i ? '' : ' class="on"' ?>></i><?php endforeach ?></span><span class="sr"><b data-n>01</b> de <?= count($palco) ?></span><button type="button" data-prox aria-label="Próxima manchete"><?= ic('seta') ?></button></div>
     <div class="palco__barra" aria-hidden="true"><i></i></div>
     <?php endif ?>
   </div>
-
-  <div class="fila"><?php foreach ($fila as $a) echo linha($a, 'h2'); ?></div>
-
-  <aside class="lidas" aria-labelledby="lidas-t">
-    <h2 class="lidas__h" id="lidas-t"><?= $titulo_lidas === 'Mais lidas' ? '<span class="pulso" aria-hidden="true"></span>' : '' ?><?= $titulo_lidas ?></h2>
-    <ol class="lidas__l"><?php foreach ($lidas as $i => $a): ?>
-      <li><a href="<?= url_materia($a) ?>"><span class="lidas__n"><?= $i + 1 ?></span><span class="lidas__txt"><?php if ($a['cat_nome']): ?><small><?= e($a['cat_nome']) ?></small><?php endif ?><b><?= e($a['titulo']) ?></b></span></a></li>
-    <?php endforeach ?></ol>
+  <aside class="destaques" aria-labelledby="dest-t">
+    <h2 class="rotulo" id="dest-t">Em destaque</h2>
+    <div class="destaques__l"><?php foreach ($lado as $a) echo linha($a, 'h3'); ?></div>
+    <a class="destaques__news" href="<?= SUBSTACK ?>" target="_blank" rel="noopener"><img src="/_portal/marcas/icone-newsletter.webp" alt="" width="44" height="44"><span><b>Newsletter SíndicoLab</b><small>O resumo da semana no seu e-mail</small></span><?= ic('seta') ?></a>
   </aside>
 </div></section>
 
-<?php if ($ult_lead): ?>
-<section class="sec sec--cinza" aria-labelledby="ult-t"><div class="wrap">
-  <div class="sec__h"><h2 id="ult-t">Últimas</h2><p>O que aconteceu no mercado condominial nos últimos dias.</p><a class="mais" href="/portal/ultimas">Todas as notícias<?= ic('seta') ?></a></div>
+<section class="sec" aria-labelledby="ult-t"><div class="wrap">
+  <header class="sec__h"><p class="rotulo">Atualizado <?= e(quando($todas[0]['publicado_em'])) ?></p><h2 id="ult-t">Últimas do mercado condominial</h2><a class="mais" href="/portal/ultimas">Todas as notícias<?= ic('seta') ?></a></header>
   <div class="ult">
-    <div class="ult__lead"><?= cartao($ult_lead[0], 'h3', true, true) ?></div>
-    <div class="ult__linhas"><?php foreach ($ult_linhas as $a) echo linha($a); ?></div>
-    <?php if ($ult_topicos): ?><ul class="topicos ult__topicos"><?php foreach ($ult_topicos as $a) echo topico($a); ?></ul><?php endif ?>
-    <aside class="ult__lado"><?= slot('home-lateral') ?><?= caixa_news() ?></aside>
+    <?php if ($ult_lead): ?><div class="ult__lead caixa"><?= cartao($ult_lead[0], 'h3', true, true) ?></div><?php endif ?>
+    <div class="ult__linhas caixa"><?php foreach ($ult_linhas as $a) echo linha($a, 'h3', true); ?></div>
+    <aside class="ult__lado">
+      <?= slot('home-lateral') ?>
+      <section class="lidas caixa" aria-labelledby="lidas-t"><h3 class="rotulo" id="lidas-t"><?= $titulo_lidas ?></h3>
+        <ol><?php foreach ($lidas as $i => $a): ?><li><a href="<?= url_materia($a) ?>"><span class="lidas__n"><?= $i + 1 ?></span><span><?= e($a['titulo']) ?></span></a></li><?php endforeach ?></ol></section>
+    </aside>
   </div>
 </div></section>
-<?php endif ?>
 
 <div class="wrap faixa-ad"><?= slot('home-meio') ?></div>
 
 <?php if ($blocos): ?>
-<section class="sec wrap" aria-label="Editorias">
+<section class="sec" aria-labelledby="eds-t"><div class="wrap">
+  <header class="sec__h"><p class="rotulo">Por editoria</p><h2 id="eds-t">O que está movimentando cada área</h2></header>
   <div class="eds-col">
-  <?php foreach ($blocos as [$c, $l]): $lead = array_shift($l); $rows = array_slice($l, 0, 2); $tops = array_slice($l, 2, 3); ?>
-    <section class="edc">
-      <div class="edc__h"><h2><a href="<?= url_categoria($c['slug']) ?>"><?= e($c['nome']) ?></a></h2><a class="mais" href="<?= url_categoria($c['slug']) ?>">Ver tudo<?= ic('seta') ?></a></div>
+  <?php foreach ($blocos as [$c, $l]): $lead = array_shift($l); ?>
+    <section class="edc caixa" aria-label="<?= e($c['nome']) ?>">
+      <div class="edc__h"><h3><a href="<?= url_categoria($c['slug']) ?>"><?= e($c['nome']) ?></a></h3><a class="mais" href="<?= url_categoria($c['slug']) ?>">Ver tudo<?= ic('seta') ?></a></div>
       <?= cartao($lead) ?>
-      <?php if ($rows): ?><div class="edc__rows"><?php foreach ($rows as $a) echo linha($a); ?></div><?php endif ?>
-      <?php if ($tops): ?><ul class="topicos"><?php foreach ($tops as $a) echo topico($a); ?></ul><?php endif ?>
+      <?php if ($l): ?><ul class="topicos"><?php foreach ($l as $a) echo topico($a); ?></ul><?php endif ?>
     </section>
   <?php endforeach ?>
   </div>
-</section>
+</div></section>
 <?php endif ?>
 
-<section class="temas" aria-labelledby="temas-t"><div class="wrap">
-  <div class="sec__h sec__h--claro"><h2 id="temas-t">Explore por tema</h2><p><?= count(editorias()) ?> editorias e <?= total_publicados() ?> matérias sobre o dia a dia do condomínio.</p></div>
-  <div class="temas__g"><?php foreach ($temas as $c): $u = $ultima_de[$c['slug']]; ?>
-    <a class="tema" href="<?= url_categoria($c['slug']) ?>"><span class="tema__n"><b><?= e($c['nome']) ?></b><small><?= (int)$c['n'] ?> <?= (int)$c['n'] === 1 ? 'matéria' : 'matérias' ?></small></span><?php if ($u): ?><span class="tema__u"><?= e($u['titulo']) ?></span><?php endif ?><?= ic('seta') ?></a>
-  <?php endforeach ?></div>
+<section class="faixa-lab" aria-labelledby="todas-t"><div class="wrap faixa-lab__in">
+  <div class="faixa-lab__txt"><img src="/_portal/marcas/icone-blog.webp" alt="" width="64" height="64"><div><h2 id="todas-t">Todas as editorias</h2><p><?= count($todas_eds) ?> editorias e <?= total_publicados() ?> matérias sobre o dia a dia do condomínio.</p></div></div>
+  <nav class="faixa-lab__l" aria-label="Editorias"><?php foreach ($todas_eds as $c): ?><a href="<?= url_categoria($c['slug']) ?>"><?= e($c['nome']) ?><small><?= (int)$c['n'] ?></small></a><?php endforeach ?></nav>
 </div></section>
 
-<section class="academy" aria-labelledby="ac-t"><div class="wrap academy__in">
-  <div class="academy__txt"><span class="olho">SíndicoLab Academy</span><h2 id="ac-t">Cursos para quem faz o condomínio funcionar</h2><p>Síndicos, conselheiros, zeladores e equipes: trilhas práticas, no seu ritmo.</p><a class="btn btn--azul" href="/academy/catalogo">Ver o catálogo<?= ic('seta') ?></a></div>
+<section class="sec" aria-labelledby="ac-t"><div class="wrap academy">
+  <div class="academy__txt"><img src="/_portal/marcas/icone-academy.webp" alt="" width="64" height="64"><p class="rotulo">SíndicoLab Academy</p><h2 id="ac-t">Cursos para quem faz o condomínio funcionar</h2><p>Síndicos, conselheiros, zeladores e equipes: trilhas práticas, no seu ritmo.</p><a class="btn btn--tinta" href="/academy/catalogo">Ver o catálogo<?= ic('seta') ?></a></div>
   <div class="academy__g"><?php foreach (array_slice(CURSOS, 0, 4) as [$slug, $nome, $img]): ?>
     <a class="curso" href="/academy/curso/<?= e($slug) ?>"><span class="curso__img"><img src="/cursos/play/<?= e($img) ?>" alt="" loading="lazy" width="640" height="360"></span><b><?= e($nome) ?></b></a>
   <?php endforeach ?></div>
 </div></section>
 
 <?php $ap = apoiadores(); ?>
-<section class="apoio" aria-label="Patrocinadores do portal"><div class="wrap apoio__in">
-  <?php if ($ap): ?><span class="apoio__h">Patrocinadores do portal</span>
+<section class="apoio" aria-label="Patrocinadores do portal"><div class="wrap apoio__in caixa">
+  <?php if ($ap): ?><span class="rotulo">Patrocinadores do portal</span>
   <div class="apoio__l"><?php foreach ($ap as $p): ?><<?= $p['link'] ? 'a href="' . e($p['link']) . '" target="_blank" rel="noopener sponsored"' : 'span' ?> class="apoio__i" data-apoio="<?= (int)$p['id'] ?>" title="<?= e($p['nome']) ?>"><img src="<?= e($p['logo']) ?>" alt="<?= e($p['nome']) ?>" loading="lazy"></<?= $p['link'] ? 'a' : 'span' ?>><?php endforeach ?></div><?php endif ?>
-  <a class="btn-sec apoio__cta" href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie no portal<?= ic('seta') ?></a>
+  <a class="btn btn--claro apoio__cta" href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie no portal<?= ic('seta') ?></a>
 </div></section>
 
 <div class="wrap faixa-ad faixa-ad--fim"><?= slot('home-fim') ?></div>

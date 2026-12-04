@@ -213,6 +213,7 @@
         const img = $('img[loading=lazy]', nova); if (img) img.loading = 'eager';
       }
       if (num) num.textContent = String(i + 1).padStart(2, '0');
+      $$('.palco__pts i', palco).forEach((p, k) => p.classList.toggle('on', k === i));
       corre();
     };
     const roda = () => { clearInterval(t); if (itens.length > 1 && !reduz) t = setInterval(() => { if (visivel && document.visibilityState === 'visible') mostra(i + 1); }, 7000); corre(); };
