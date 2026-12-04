@@ -66,7 +66,10 @@
     let dentro;
     if (p.k === 'composta') {
       const s = p.s || {};
-      dentro = `${s.foto ? `<span class="pc__foto"><img src="${esc(s.foto)}" alt="" loading="lazy"></span>` : ''}<span class="pc__corpo"><img class="pc__logo" src="${esc(s.logo)}" alt="${esc(p.a)}" loading="lazy"><span class="pc__txt"><b>${esc(s.titulo)}</b>${s.texto ? `<span>${esc(s.texto)}</span>` : ''}</span>${s.cta ? `<span class="pc__cta">${esc(s.cta)}</span>` : ''}</span>`;
+      // a Academy, sem foto, leva o ícone de vidro do site no lugar da foto
+      const foto = s.foto || (s.tema === 'academy' ? '/_portal/marcas/icone-academy.webp' : '');
+      const icone = !s.foto && foto;
+      dentro = `<span class="pc__lp"><img class="pc__logo" src="${esc(s.logo)}" alt="${esc(p.a)}" loading="lazy"></span><span class="pc__corpo"><span class="pc__txt"><b>${esc(s.titulo)}</b>${s.texto ? `<span>${esc(s.texto)}</span>` : ''}</span>${s.cta ? `<span class="pc__cta">${esc(s.cta)}</span>` : ''}</span>${foto ? `<span class="pc__foto${icone ? ' pc__foto--icone' : ''}"><img src="${esc(foto)}" alt="" loading="lazy"></span>` : ''}`;
       return `<${tag} class="peca peca--comp pc--${esc(s.tema || 'base')}"${at} data-i="${p.i}" aria-label="${esc(p.a)}">${dentro}</${tag}>`;
     }
     dentro = p.m ? `<picture><source media="(max-width: 699px)" srcset="${esc(p.m)}"><img src="${esc(p.s)}" alt="${esc(p.a)}" loading="lazy"></picture>` : `<img src="${esc(p.s)}" alt="${esc(p.a)}" loading="lazy">`;
