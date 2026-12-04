@@ -70,6 +70,79 @@ function ajustes($pdo): void {
                 $longo, 'Focus Media acelera no Brasil e põe o mercado condominial no centro da disputa por atenção', $longo]);
         $pdo->prepare("insert into config (k, v) values ('ajuste_titulos_1', ?)")->execute([date('c')]);
     }
+    importar_portas($pdo);
+    ajustar_seo($pdo);
+}
+
+/**
+ * 04/12: as matérias importadas nunca passaram pelo editor, então não tinham frase-chave, título SEO, descrição nem nota.
+ * seo-ajuste.json traz isso por slug (notas calculadas com a mesma análise do editor). Só preenche matéria sem frase-chave,
+ * e a nota só entra se o texto ainda for o mesmo que foi analisado; o que já foi mexido no painel fica como está.
+ */
+function ajustar_seo($pdo): void {
+    $arq = __DIR__ . '/seo-ajuste.json';
+    if (!is_file($arq)) return;
+    $assin = md5_file($arq);
+    $v = $pdo->query("select v from config where k = 'seo_ajuste'")->fetch();
+    if ($v && $v['v'] === $assin) return;
+    $dados = json_decode(file_get_contents($arq), true) ?: [];
+    $sel = $pdo->prepare("select id, html from artigos where slug = ? and coalesce(frase, '') = ''");
+    $upd = $pdo->prepare('update artigos set frase = ?, seo_titulo = ?, seo_desc = ? where id = ?');
+    $nota = $pdo->prepare('update artigos set seo_nota = ?, leitura_nota = ? where id = ?');
+    $pdo->beginTransaction();
+    try {
+        foreach ($dados as $slug => $d) {
+            $sel->execute([$slug]);
+            if (!($a = $sel->fetch())) continue;
+            $upd->execute([$d['frase'], $d['seo_titulo'], $d['seo_desc'], $a['id']]);
+            if (md5((string)$a['html']) === $d['html_md5']) $nota->execute([$d['seo_nota'], $d['leitura_nota'], $a['id']]);
+        }
+        $pdo->prepare("insert into config (k, v) values ('seo_ajuste', ?) on conflict(k) do update set v = excluded.v")->execute([$assin]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        error_log('[portal] seo: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Respostas permanentes do método Portas de Entrada: cada arquivo de app/portas vira uma matéria (origem 'portas'),
+ * publicada pela Redação. Só entra o que ainda não existe (pelo slug); depois disso a matéria é do painel, e editar lá
+ * não é desfeito por aqui. O cabeçalho de cada arquivo é um comentário com "chave: valor".
+ */
+function importar_portas($pdo): void {
+    $arqs = glob(__DIR__ . '/portas/*.html') ?: [];
+    if (!$arqs) return;
+    sort($arqs);
+    $assin = md5(implode('|', array_map('basename', $arqs)));
+    $v = $pdo->query("select v from config where k = 'portas_arquivos'")->fetch();
+    if ($v && $v['v'] === $assin) return;
+    $cat = $pdo->query('select slug, id from categorias')->fetchAll(PDO::FETCH_KEY_PAIR);
+    $aut = $pdo->query("select id from autores where slug = 'redacao-sindicolab'")->fetch()['id'] ?? null;
+    $tem = $pdo->prepare('select 1 from artigos where slug = ?');
+    $ins = $pdo->prepare("insert into artigos (slug, titulo, resumo, html, categoria_id, autor_id, estado, publicado_em, atualizado_em, seo_titulo, seo_desc, origem)
+        values (?, ?, ?, ?, ?, ?, 'publicado', ?, ?, ?, ?, 'portas')");
+    $pdo->beginTransaction();
+    try {
+        $base = time();
+        foreach ($arqs as $i => $f) {
+            $txt = file_get_contents($f);
+            if (!preg_match('#^\s*<!--(.*?)-->(.*)$#s', $txt, $m)) continue;
+            $h = [];
+            foreach (preg_split('/\R/', trim($m[1])) as $l) if (preg_match('/^(\w+):\s*(.+)$/u', trim($l), $k)) $h[$k[1]] = trim($k[2]);
+            $slug = basename($f, '.html');
+            $tem->execute([$slug]);
+            if ($tem->fetch() || empty($h['titulo'])) continue;
+            $quando = date('c', $base - $i * 60);
+            $ins->execute([$slug, $h['titulo'], $h['resumo'] ?? '', trim($m[2]), $cat[$h['categoria'] ?? ''] ?? null, $aut, $quando, $quando,
+                $h['seo_titulo'] ?? null, $h['seo_desc'] ?? null]);
+        }
+        $pdo->prepare("insert into config (k, v) values ('portas_arquivos', ?) on conflict(k) do update set v = excluded.v")->execute([$assin]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        error_log('[portal] portas: ' . $e->getMessage());
+    }
 }
 
 /** Primeira vez: carrega as matérias que estavam no Supabase (semente.json) e os anúncios que já estavam no ar. */
