@@ -45,6 +45,13 @@ function linha(array $a, string $h = 'h3', bool $data = false): string {
         . '<div class="row__txt">' . kicker($a) . '<' . $h . ' class="row__t"><a href="' . url_materia($a) . '">' . e($a['titulo']) . '</a></' . $h . '>' . ($data ? meta($a) : '') . '</div></article>';
 }
 
+/** Resposta permanente: pergunta + o começo da resposta curta, sem foto (a pergunta é a chamada). */
+function resposta_card(array $a, string $h = 'h3'): string {
+    return '<article class="resp" style="--c:' . cor_cat($a) . '"><span class="resp__cat">' . e($a['cat_nome'] ?? 'Resposta') . '</span>'
+        . '<' . $h . ' class="resp__t"><a href="' . url_materia($a) . '">' . e($a['titulo']) . '</a></' . $h . '>'
+        . ($a['resumo'] ? '<p class="resp__r">' . e($a['resumo']) . '</p>' : '') . '<span class="resp__ir" aria-hidden="true">Ler a resposta' . ic('seta') . '</span></article>';
+}
+
 /** Tópico: só o título (bloco à parte das listas com foto). */
 function topico(array $a): string {
     return '<li class="top" style="--c:' . cor_cat($a) . '"><a href="' . url_materia($a) . '">' . e($a['titulo']) . '</a></li>';
@@ -59,7 +66,7 @@ function cabecalho(array $o): void {
     $nav = $o['nav'] ?? '';
     $tema = $o['tema'] ?? 'claro'; // escuro: o topo (banner) entra na faixa azul-marinho junto com a abertura
     $eds = editorias();
-    $tk = recentes(8);
+    $tem_resp = (bool)respostas(1);
     ?><!doctype html>
 <html lang="pt-BR">
 <head>
@@ -103,6 +110,7 @@ function cabecalho(array $o): void {
   <a class="hd__logo" href="/portal/" aria-label="Portal SíndicoLab, página inicial"><img src="/_portal/marcas/logo-sindicolab-cor.svg" alt="SíndicoLab" width="150" height="25"><span>Portal</span></a>
   <nav class="hd__nav" aria-label="Portal">
     <a href="/portal/ultimas" <?= $nav === 'ultimas' ? 'aria-current="page"' : '' ?>>Últimas</a>
+    <?php if ($tem_resp): ?><a href="/portal/respostas" <?= $nav === 'respostas' ? 'aria-current="page"' : '' ?>>Respostas</a><?php endif ?>
     <div class="hd__drop"><button type="button" aria-expanded="false" aria-controls="drop-eds" data-drop>Editorias<?= ic('baixo') ?></button>
       <div class="hd__menu-eds" id="drop-eds" hidden><?php foreach ($eds as $c): ?><a href="<?= url_categoria($c['slug']) ?>"><span><?= e($c['nome']) ?></span><small><?= (int)$c['n'] ?></small></a><?php endforeach ?></div></div>
     <a href="/portal/autores" <?= $nav === 'autores' ? 'aria-current="page"' : '' ?>>Autores</a>
@@ -117,6 +125,7 @@ function cabecalho(array $o): void {
 <nav class="eds" aria-label="Editorias"><div class="eds__in">
   <a href="/portal/" <?= $nav === 'home' ? 'aria-current="page"' : '' ?>>Início</a>
   <a href="/portal/ultimas" <?= $nav === 'ultimas' ? 'aria-current="page"' : '' ?>>Últimas</a>
+  <?php if ($tem_resp): ?><a href="/portal/respostas" <?= $nav === 'respostas' ? 'aria-current="page"' : '' ?>>Respostas</a><?php endif ?>
   <?php foreach ($eds as $c): ?><a href="<?= url_categoria($c['slug']) ?>" <?= $nav === $c['slug'] ? 'aria-current="page"' : '' ?>><?= e($c['nome']) ?></a><?php endforeach ?>
   <a href="/portal/autores" <?= $nav === 'autores' ? 'aria-current="page"' : '' ?>>Autores</a>
 </div></nav>
@@ -128,7 +137,7 @@ function cabecalho(array $o): void {
     <div class="gaveta__top"><img src="/_portal/marcas/logo-sindicolab-cor.svg" alt="SíndicoLab" width="130" height="21"><button type="button" class="gaveta__x" aria-label="Fechar menu" data-fechar><?= ic('x') ?></button></div>
     <form action="/portal/busca" role="search" class="gaveta__busca"><input name="q" type="search" placeholder="Buscar notícias" aria-label="Buscar notícias"><button type="submit" aria-label="Buscar"><?= ic('busca') ?></button></form>
     <p class="gaveta__h">Portal</p>
-    <nav class="gaveta__l"><a href="/portal/">Início do portal</a><a href="/portal/ultimas">Últimas notícias</a><a href="/portal/autores">Autores</a></nav>
+    <nav class="gaveta__l"><a href="/portal/">Início do portal</a><a href="/portal/ultimas">Últimas notícias</a><?php if ($tem_resp): ?><a href="/portal/respostas">Respostas do síndico</a><?php endif ?><a href="/portal/autores">Autores</a></nav>
     <p class="gaveta__h">Editorias</p>
     <nav class="gaveta__l gaveta__eds"><?php foreach ($eds as $c): ?><a href="<?= url_categoria($c['slug']) ?>" style="--c:<?= e($c['cor']) ?>"><?= e($c['nome']) ?><small><?= (int)$c['n'] ?></small></a><?php endforeach ?></nav>
     <p class="gaveta__h">SíndicoLab</p>
@@ -142,6 +151,7 @@ function cabecalho(array $o): void {
 
 function rodape(): void {
     $eds = editorias();
+    $tem_resp = (bool)respostas(1);
     ?>
 </main>
 <footer class="ft">
@@ -151,7 +161,7 @@ function rodape(): void {
       <div class="ft__redes"><a href="<?= INSTAGRAM ?>" target="_blank" rel="noopener" aria-label="Instagram"><?= ic('insta') ?></a><a href="<?= YOUTUBE ?>" target="_blank" rel="noopener" aria-label="YouTube"><?= ic('yt') ?></a><a href="<?= LINKEDIN ?>" target="_blank" rel="noopener" aria-label="LinkedIn"><?= ic('in') ?></a><a href="<?= SUBSTACK ?>" target="_blank" rel="noopener" aria-label="Newsletter no Substack"><?= ic('mail') ?></a></div>
       <a class="btn btn--azul" href="<?= SUBSTACK ?>" target="_blank" rel="noopener"><?= ic('mail') ?>Assinar a newsletter</a></div>
     <nav class="ft__col ft__col--eds" aria-label="Editorias"><b>Editorias</b><div><?php foreach ($eds as $c): ?><a href="<?= url_categoria($c['slug']) ?>"><?= e($c['nome']) ?></a><?php endforeach ?></div></nav>
-    <nav class="ft__col" aria-label="Portal"><b>Portal</b><a href="/portal/ultimas">Últimas notícias</a><a href="/portal/autores">Autores</a><a href="/portal/feed.xml">Feed RSS</a><a href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie</a><a href="<?= e(wa('Olá, Rafael! Vim pelo Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Fale com a redação</a></nav>
+    <nav class="ft__col" aria-label="Portal"><b>Portal</b><a href="/portal/ultimas">Últimas notícias</a><?php if ($tem_resp): ?><a href="/portal/respostas">Respostas do síndico</a><?php endif ?><a href="/portal/autores">Autores</a><a href="/portal/feed.xml">Feed RSS</a><a href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie</a><a href="<?= e(wa('Olá, Rafael! Vim pelo Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Fale com a redação</a></nav>
     <nav class="ft__col" aria-label="SíndicoLab"><b>SíndicoLab</b><a href="/">Início do site</a><a href="/academy">Academy</a><a href="/materiais">Materiais</a><a href="/eventos">Eventos</a><a href="/quem-somos">Quem somos</a></nav>
   </div>
   <div class="wrap ft__base"><span>© <?= date('Y') ?> SíndicoLab. Todos os direitos reservados.</span><span>Feito por <a href="https://studiomarqo.com.br" target="_blank" rel="noopener">Studio Marqo</a></span></div>

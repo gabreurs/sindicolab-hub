@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+// Materiais do site: vêm do painel do SíndicoLab (/portal/painel > Site > Materiais), pela API pública do portal.
 
 export type MaterialStatus = "published" | "draft";
 
@@ -19,33 +19,21 @@ export type Material = {
 
 export type MaterialInput = Omit<Material, "id"> & { id?: string };
 
-const TABLE = "site_materials";
+const API = "/portal/api/site/materiais";
+const PAINEL = "Materiais agora são editados no painel: /portal/painel";
 
 export const materialsService = {
-  async list(opts?: { includeDrafts?: boolean }): Promise<Material[]> {
-    const { data } = await supabase.from(TABLE).select("*").order("published_at", { ascending: false });
-    const rows = ((data ?? []) as unknown as Material[]);
-    return opts?.includeDrafts ? rows : rows.filter((m) => m.status === "published");
+  async list(): Promise<Material[]> {
+    const r = await fetch(API).catch(() => null);
+    const rows = (r && r.ok ? await r.json() : []) as Material[];
+    return rows.sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)));
   },
 
   async getBySlug(slug: string): Promise<Material | null> {
-    const { data } = await supabase.from(TABLE).select("*").eq("slug", slug).maybeSingle();
-    return (data as unknown as Material) ?? null;
+    return (await materialsService.list()).find((m) => m.slug === slug) ?? null;
   },
 
-  async create(input: MaterialInput) {
-    const { data, error } = await supabase.from(TABLE).insert(input).select("*").maybeSingle();
-    if (error) throw new Error(error.message);
-    return data as unknown as Material;
-  },
-
-  async update(id: string, patch: Partial<MaterialInput>) {
-    const { error } = await supabase.from(TABLE).update(patch).eq("id", id);
-    if (error) throw new Error(error.message);
-  },
-
-  async remove(id: string) {
-    const { error } = await supabase.from(TABLE).delete().eq("id", id);
-    if (error) throw new Error(error.message);
-  },
+  async create(_: MaterialInput): Promise<Material> { throw new Error(PAINEL); },
+  async update(_id: string, _p: Partial<MaterialInput>) { throw new Error(PAINEL); },
+  async remove(_id: string) { throw new Error(PAINEL); },
 };

@@ -22,6 +22,11 @@ export const Icone = ({ n, t = 18 }: { n: string; t?: number }) => {
     ok: <path d="m5 12 5 5L20 7" />,
     copiar: <><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" /></>,
     grafico: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
+    agenda: <><rect x="3.5" y="5" width="17" height="15" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>,
+    baixar: <><path d="M12 4v11M7 10l5 5 5-5" /><path d="M5 20h14" /></>,
+    curso: <><path d="M2.5 9 12 5l9.5 4-9.5 4z" /><path d="M6.5 11v5c3 2 8 2 11 0v-5" /></>,
+    predio: <><rect x="5" y="3.5" width="14" height="17" rx="1.5" /><path d="M9 8h1M14 8h1M9 12h1M14 12h1M10.5 20.5v-4h3v4" /></>,
+    chave: <><circle cx="8" cy="15" r="4" /><path d="m11 12 8-8M16 7l2 2" /></>,
   };
   return <svg className="ic" width={t} height={t} viewBox="0 0 24 24" aria-hidden="true">{p[n]}</svg>;
 };

@@ -59,3 +59,6 @@ create index if not exists rev_a on revisoes(artigo_id);
 -- devolutiva: relatórios enviados e prints do banner no site
 create table if not exists envios (id integer primary key, tipo text not null, alvo integer not null, de text not null, ate text not null, quando text not null, por text not null);
 create table if not exists prints (id integer primary key, anunciante integer not null, arquivo text not null, legenda text not null default '', quando text not null, por text not null);
+
+-- conteúdo que era do /admin (Supabase): site, Academy e clientes. Um registro por item, em JSON, por coleção.
+create table if not exists registros (colecao text not null, id text not null, dados text not null, ordem integer not null default 0, atualizado text not null, primary key (colecao, id)) without rowid;

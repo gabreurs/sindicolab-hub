@@ -35,6 +35,8 @@ function slug_de(string $t): string {
     $t = preg_replace('/[^a-z0-9]+/', '-', $t);
     return trim(substr(trim($t, '-'), 0, 90), '-');
 }
+const COL_EDITA = ['eventos', 'materiais', 'cursos', 'categorias_curso', 'modulos', 'aulas', 'orgs', 'dominios', 'marcas', 'catalogo'];
+const COL_TODAS = [...COL_EDITA, 'membros', 'convites_org', 'matriculas', 'progresso', 'metricas'];
 function dia_iso(?string $v): ?string { return $v && preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? $v : null; }
 function nota(mixed $v): ?int { return is_numeric($v) ? max(0, min(100, (int)$v)) : null; }
 function campos_artigo(array $a): array {
@@ -412,6 +414,55 @@ case 'print_tirar':
     exige('editor', 'midia');
     run('delete from prints where id = ?', [(int)($in['id'] ?? 0)]);
     sai(['ok' => 1]);
+
+/* ---------- site, Academy e clientes (o que era do /admin) ---------- */
+case 'colecao':
+    exige('admin');
+    $nome = $s('nome');
+    if (!in_array($nome, COL_TODAS, true)) erro('Lista desconhecida.', 404);
+    $nomes = fn(string $c, string $campo) => array_map(fn($r) => ['id' => $r['id'], 'nome' => $r[$campo] ?? $r['id']], registros($c));
+    sai(['itens' => registros($nome), 'editavel' => in_array($nome, COL_EDITA, true),
+        'aux' => ['orgs' => $nomes('orgs', 'name'), 'cursos' => $nomes('cursos', 'title'), 'modulos' => $nomes('modulos', 'title'), 'categorias_curso' => $nomes('categorias_curso', 'name')]]);
+
+case 'registro_salvar':
+    exige('admin');
+    $col = $s('colecao');
+    if (!in_array($col, COL_EDITA, true)) erro('Esta lista não pode ser editada.', 403);
+    $dados = is_array($in['dados'] ?? null) ? $in['dados'] : erro('Dados inválidos.');
+    $id = $s('id') ?: bin2hex(random_bytes(8));
+    $velho = q1('select dados from registros where colecao = ? and id = ?', [$col, $id]);
+    $d = array_merge($velho ? json_decode($velho['dados'], true) : ['created_at' => $agora], $dados, ['id' => $id, 'updated_at' => $agora]);
+    if (in_array($col, ['eventos', 'materiais', 'cursos', 'categorias_curso', 'aulas', 'orgs'], true) || array_key_exists('slug', $d)) {
+        $d['slug'] = $d['slug'] ?? '';
+        $d['slug'] = slug_de((string)($d['slug'] ?: ($d['title'] ?? $d['name'] ?? '')));
+        if ($d['slug'] === '') erro('Diga o título ou o endereço.');
+        foreach (registros($col) as $o) if ($o['id'] !== $id && ($o['slug'] ?? '') === $d['slug']) erro('Já existe outro item com este endereço.');
+    }
+    $ordem = (int)($d['sort_order'] ?? 0);
+    run('insert into registros (colecao, id, dados, ordem, atualizado) values (?, ?, ?, ?, ?) on conflict(colecao, id) do update set dados = excluded.dados, ordem = excluded.ordem, atualizado = excluded.atualizado',
+        [$col, $id, json_encode($d, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), $ordem, $agora]);
+    sai(['ok' => 1, 'id' => $id]);
+
+case 'registro_excluir':
+    exige('admin');
+    $col = $s('colecao');
+    if (!in_array($col, COL_EDITA, true)) erro('Esta lista não pode ser editada.', 403);
+    run('delete from registros where colecao = ? and id = ?', [$col, $s('id')]);
+    sai(['ok' => 1]);
+
+case 'arquivo64':
+    exige('admin');
+    $bin = base64_decode(preg_replace('#^data:[^,]+,#', '', (string)($in['dados'] ?? '')), true);
+    if ($bin === false || $bin === '') erro('O arquivo não chegou. Tente de novo.');
+    if (strlen($bin) > 20 * 1024 * 1024) erro('O arquivo passa de 20 MB.');
+    if (!str_starts_with($bin, '%PDF')) erro('Envie um PDF.');
+    $sub = date('Y') . '/' . date('m');
+    $dir = pasta_dados() . '/midia/' . $sub;
+    if (!is_dir($dir)) mkdir($dir, 0750, true);
+    $nome = bin2hex(random_bytes(10)) . '.pdf';
+    if (file_put_contents("$dir/$nome", $bin) === false) erro('Não foi possível guardar o arquivo.', 500);
+    @chmod("$dir/$nome", 0640);
+    sai(['url' => "/portal/m/$sub/$nome"]);
 
 /* ---------- editorias e autores ---------- */
 case 'editorias':

@@ -48,10 +48,10 @@ switch (true) {
         require __DIR__ . '/app/painel/casca.php';
         break;
 
-    case (bool)preg_match('#^/portal/m/(\d{4})/(\d{2})/([a-f0-9]{20}\.(jpg|png|webp|gif))$#', $caminho, $m):
+    case (bool)preg_match('#^/portal/m/(\d{4})/(\d{2})/([a-f0-9]{20}\.(jpg|png|webp|gif|pdf))$#', $caminho, $m):
         $arq = pasta_dados() . "/midia/{$m[1]}/{$m[2]}/{$m[3]}";
         if (!is_file($arq)) nao_encontrado();
-        header('Content-Type: ' . ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif'][$m[4]]);
+        header('Content-Type: ' . ['jpg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif', 'pdf' => 'application/pdf'][$m[4]]);
         header('Cache-Control: public, max-age=31536000, immutable');
         header('Content-Length: ' . filesize($arq));
         readfile($arq);
@@ -67,6 +67,18 @@ switch (true) {
 
     case (bool)preg_match('#^/portal/noticia/([^/]+)$#', $caminho, $m):
         $a = artigo($m[1]) ?? nao_encontrado();
+        if ($a['origem'] === 'portas') redirecionar(url_materia($a));
+        require __DIR__ . '/app/paginas/materia.php';
+        break;
+
+    /* respostas permanentes (Portas de Entrada): hub por editoria e uma página por pergunta */
+    case $caminho === '/portal/respostas':
+        require __DIR__ . '/app/paginas/respostas.php';
+        break;
+
+    case (bool)preg_match('#^/portal/respostas/([^/]+)$#', $caminho, $m):
+        $a = artigo($m[1]) ?? nao_encontrado();
+        if ($a['origem'] !== 'portas') redirecionar(url_materia($a));
         require __DIR__ . '/app/paginas/materia.php';
         break;
 
@@ -118,6 +130,16 @@ switch (true) {
     case (bool)preg_match('#^/portal/colunista/([^/]+)$#', $caminho, $m):
         redirecionar(autor($m[1]) ? url_autor($m[1]) : '/portal/autores');
 
+    /* conteúdo do site (eventos e materiais) e catálogo da Academy, publicado, para as páginas do site em React */
+    case (bool)preg_match('#^/portal/api/site/(eventos|materiais|cursos)$#', $caminho, $m):
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: public, max-age=60');
+        header('Access-Control-Allow-Origin: *');
+        $l = array_values(array_filter(registros($m[1]), fn($r) => ($r['status'] ?? 'published') === 'published'));
+        if ($m[1] === 'cursos') $l = array_values(array_filter($l, fn($r) => ($r['visibility'] ?? 'global') === 'global'));
+        echo json_encode($l, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+        break;
+
     case $caminho === '/portal/api/pecas':
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: public, max-age=60');
@@ -137,7 +159,7 @@ switch (true) {
         break;
 
     case (bool)preg_match('#^/portal/([^/]+)$#', $caminho, $m) && (bool)artigo($m[1]):
-        redirecionar('/portal/noticia/' . rawurlencode($m[1])); // endereço antigo /portal/:slug
+        redirecionar(url_materia(artigo($m[1]))); // endereço antigo /portal/:slug
 
     default:
         nao_encontrado();

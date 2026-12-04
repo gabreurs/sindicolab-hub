@@ -72,6 +72,36 @@ function ajustes($pdo): void {
     }
     importar_portas($pdo);
     ajustar_seo($pdo);
+    importar_supabase($pdo);
+}
+
+/**
+ * O que o /admin guardava no Supabase do Rafael (desligado; o endereço nem existe mais) vem do backup de 27/11:
+ * portal-dados/supabase-27-11.json, que fica só no servidor porque tem nome e e-mail de clientes. Roda uma vez.
+ */
+function importar_supabase($pdo): void {
+    $arq = pasta_dados() . DIRECTORY_SEPARATOR . 'supabase-27-11.json';
+    if (!is_file($arq) || $pdo->query("select 1 from config where k = 'supabase_importado'")->fetch()) return;
+    $d = json_decode(file_get_contents($arq), true);
+    if (!is_array($d)) return;
+    $ins = $pdo->prepare('insert or ignore into registros (colecao, id, dados, ordem, atualizado) values (?, ?, ?, ?, ?)');
+    $pdo->beginTransaction();
+    try {
+        foreach ($d as $col => $linhas) foreach ($linhas as $i => $r) {
+            if (empty($r['id'])) continue;
+            $ins->execute([$col, (string)$r['id'], json_encode($r, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), (int)($r['sort_order'] ?? $i), date('c')]);
+        }
+        $pdo->prepare("insert into config (k, v) values ('supabase_importado', ?)")->execute([date('c')]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        error_log('[portal] supabase: ' . $e->getMessage());
+    }
+}
+
+/** Registros de uma coleção (o que era do /admin), já decodificados, na ordem. */
+function registros(string $col): array {
+    return array_map(fn($r) => json_decode($r['dados'], true) + ['id' => $r['id']], q('select id, dados from registros where colecao = ? order by ordem, id', [$col]));
 }
 
 /**

@@ -11,13 +11,14 @@ import { Banners } from './telas/Banners';
 import { Editorias } from './telas/Editorias';
 import { Equipe } from './telas/Equipe';
 import { Relatorios } from './telas/Relatorios';
+import { Clientes, Cursos, Eventos, Liberacoes, Materiais, Metricas, Pessoas } from './telas/Plataforma';
 import { BASE, ir, Link, type Eu } from './nav';
 
 function rota() { return location.pathname.replace(BASE, '') || '/'; }
 
-// Menu em grupos (painel único): o que se mexe toda semana em cima. "Site, Academy e clientes" ainda abre o console
-// da plataforma (/admin), que fala com o Supabase; as telas vêm para cá conforme docs/PLANO-PAINEL-UNICO.md.
-type Item = { p: string; n: string; i: string; papeis: string[]; fora?: string };
+// Menu em grupos. Este é o único painel do SíndicoLab: o /admin antigo redireciona para cá, e o que ele guardava no
+// Supabase (site, Academy e clientes) vive aqui, em registros do SQLite (importados do backup de 27/11).
+type Item = { p: string; n: string; i: string; papeis: string[] };
 const TODOS = ['admin', 'editor', 'redacao', 'midia'];
 const MENU: { g: string; itens: Item[] }[] = [
   { g: '', itens: [{ p: '/', n: 'Início', i: 'inicio', papeis: TODOS }] },
@@ -29,12 +30,22 @@ const MENU: { g: string; itens: Item[] }[] = [
     { p: '/banners', n: 'Banners e AdSense', i: 'banners', papeis: ['admin', 'editor', 'midia'] },
     { p: '/relatorios', n: 'Relatórios', i: 'grafico', papeis: ['admin', 'editor', 'midia'] },
   ] },
-  { g: 'Site, Academy e clientes', itens: [
-    { p: 'site', n: 'Materiais, artigos e eventos', i: 'link', papeis: ['admin'], fora: '/admin?secao=materiais' },
-    { p: 'academy', n: 'Cursos da Academy', i: 'link', papeis: ['admin'], fora: '/admin?secao=catalogo' },
-    { p: 'clientes', n: 'Clientes e domínios', i: 'link', papeis: ['admin'], fora: '/admin?secao=orgs' },
+  { g: 'Site', itens: [
+    { p: '/site/eventos', n: 'Eventos', i: 'agenda', papeis: ['admin'] },
+    { p: '/site/materiais', n: 'Materiais', i: 'baixar', papeis: ['admin'] },
   ] },
-  { g: 'Sistema', itens: [{ p: '/equipe', n: 'Equipe do painel', i: 'equipe', papeis: ['admin'] }] },
+  { g: 'Academy', itens: [
+    { p: '/academy/cursos', n: 'Cursos e aulas', i: 'curso', papeis: ['admin'] },
+    { p: '/academy/liberacoes', n: 'Quem vê cada curso', i: 'olho', papeis: ['admin'] },
+  ] },
+  { g: 'Clientes', itens: [
+    { p: '/clientes/organizacoes', n: 'Organizações e marca', i: 'predio', papeis: ['admin'] },
+    { p: '/clientes/membros', n: 'Membros e convites', i: 'equipe', papeis: ['admin'] },
+  ] },
+  { g: 'Sistema', itens: [
+    { p: '/equipe', n: 'Equipe do painel', i: 'chave', papeis: ['admin'] },
+    { p: '/sistema/metricas', n: 'Métricas do site', i: 'grafico', papeis: ['admin'] },
+  ] },
 ];
 
 function App() {
@@ -67,6 +78,13 @@ function App() {
   else if (r === '/relatorios' || r.startsWith('/relatorios/')) tela = <Relatorios rota={r} />;
   else if (r === '/editorias') tela = <Editorias />;
   else if (r === '/equipe') tela = <Equipe eu={eu} />;
+  else if (r === '/site/eventos') tela = <Eventos />;
+  else if (r === '/site/materiais') tela = <Materiais />;
+  else if (r === '/academy/cursos') tela = <Cursos />;
+  else if (r === '/academy/liberacoes') tela = <Liberacoes />;
+  else if (r === '/clientes/organizacoes') tela = <Clientes />;
+  else if (r === '/clientes/membros') tela = <Pessoas />;
+  else if (r === '/sistema/metricas') tela = <Metricas />;
   else tela = <Inicio eu={eu} />;
 
   const sair = async () => { await api('sair').catch(() => {}); setEu(null); };
@@ -80,9 +98,7 @@ function App() {
         </div>
         <nav className="lado__nav">
           {grupos.map((g) => <div key={g.g || 'inicio'} className="lado__g">{g.g && <small>{g.g}</small>}
-            {g.itens.map((m) => m.fora
-              ? <a key={m.p} href={m.fora} title="Abre o console da plataforma (Supabase)"><Icone n={m.i} />{m.n}</a>
-              : <Link key={m.p} para={m.p} className={ativo(m.p) ? 'on' : ''} aria-current={ativo(m.p) ? 'page' : undefined}><Icone n={m.i} />{m.n}</Link>)}
+            {g.itens.map((m) => <Link key={m.p} para={m.p} className={ativo(m.p) ? 'on' : ''} aria-current={ativo(m.p) ? 'page' : undefined}><Icone n={m.i} />{m.n}</Link>)}
           </div>)}
         </nav>
         <a className="lado__site" href="/portal/" target="_blank" rel="noopener"><Icone n="olho" />Ver o portal</a>

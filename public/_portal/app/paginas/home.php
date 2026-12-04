@@ -50,6 +50,9 @@ $blocos = $monta($usados, 3);
 if (count($blocos) < 3) $blocos = $monta([$palco[0]['id'] => 1], 2);
 // os três blocos com o mesmo número de chamadas, para os cartões terminarem alinhados
 if ($blocos) { $n = min(array_map(fn($b) => count($b[1]), $blocos)); foreach ($blocos as &$b) $b[1] = array_slice($b[1], 0, $n); unset($b); }
+// respostas permanentes: uma por editoria, até seis (o bloco fica atrás das notícias)
+$resps = []; $vistas = [];
+foreach (respostas(500) as $r) { if (isset($vistas[$r['cat_slug']]) || isset($usados[$r['id']])) continue; $vistas[$r['cat_slug']] = 1; $resps[] = $r; if (count($resps) === 6) break; }
 $todas_eds = editorias();
 usort($todas_eds, fn($x, $y) => $y['n'] <=> $x['n'] ?: strcmp($y['ultima'], $x['ultima']));
 
@@ -114,6 +117,13 @@ cabecalho([
     </section>
   <?php endforeach ?>
   </div>
+</div></section>
+<?php endif ?>
+
+<?php if ($resps): ?>
+<section class="sec" aria-labelledby="resp-t"><div class="wrap">
+  <header class="sec__h"><p class="rotulo">Respostas do síndico</p><h2 id="resp-t">Dúvidas de condomínio, respondidas na primeira frase</h2><a class="mais" href="/portal/respostas">Todas as respostas<?= ic('seta') ?></a></header>
+  <div class="resps"><?php foreach ($resps as $a) echo resposta_card($a); ?></div>
 </div></section>
 <?php endif ?>
 
