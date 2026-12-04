@@ -73,6 +73,7 @@ function ajustes($pdo): void {
     importar_portas($pdo);
     ajustar_seo($pdo);
     importar_supabase($pdo);
+    importar_contas($pdo);
 }
 
 /**
@@ -88,7 +89,7 @@ function importar_supabase($pdo): void {
     $pdo->beginTransaction();
     try {
         foreach ($d as $col => $linhas) foreach ($linhas as $i => $r) {
-            if (empty($r['id'])) continue;
+            if (empty($r['id']) || str_starts_with((string)$col, '_')) continue;
             $ins->execute([$col, (string)$r['id'], json_encode($r, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), (int)($r['sort_order'] ?? $i), date('c')]);
         }
         $pdo->prepare("insert into config (k, v) values ('supabase_importado', ?)")->execute([date('c')]);
@@ -97,6 +98,17 @@ function importar_supabase($pdo): void {
         $pdo->rollBack();
         error_log('[portal] supabase: ' . $e->getMessage());
     }
+}
+
+/** Contas da Academy (e-mail e senha em bcrypt) vindas do mesmo backup; roda uma vez, à parte, porque o resto já entrou. */
+function importar_contas($pdo): void {
+    $arq = pasta_dados() . DIRECTORY_SEPARATOR . 'supabase-27-11.json';
+    if (!is_file($arq) || $pdo->query("select 1 from config where k = 'contas_importadas'")->fetch()) return;
+    $d = json_decode(file_get_contents($arq), true);
+    if (!isset($d['_contas'])) return;
+    $ins = $pdo->prepare('insert or ignore into acad_contas (id, email, senha, criado) values (?, ?, ?, ?)');
+    foreach ($d['_contas'] as $c) $ins->execute([$c['id'], strtolower($c['email']), $c['senha'], $c['criado'] ?: date('c')]);
+    $pdo->prepare("insert into config (k, v) values ('contas_importadas', ?)")->execute([date('c')]);
 }
 
 /** Registros de uma coleção (o que era do /admin), já decodificados, na ordem. */

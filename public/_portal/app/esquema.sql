@@ -62,3 +62,8 @@ create table if not exists prints (id integer primary key, anunciante integer no
 
 -- conteúdo que era do /admin (Supabase): site, Academy e clientes. Um registro por item, em JSON, por coleção.
 create table if not exists registros (colecao text not null, id text not null, dados text not null, ordem integer not null default 0, atualizado text not null, primary key (colecao, id)) without rowid;
+
+-- Academy sem o Supabase: contas (senha em bcrypt, as antigas vieram do backup), sessões e links de convite/nova senha
+create table if not exists acad_contas (id text primary key, email text not null unique collate nocase, senha text, criado text not null);
+create table if not exists acad_sessoes (hash text primary key, usuario text not null, expira integer not null);
+create table if not exists acad_tokens (hash text primary key, email text not null, tipo text not null, dados text not null default '{}', expira integer not null);

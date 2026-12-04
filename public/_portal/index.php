@@ -140,6 +140,10 @@ switch (true) {
         echo json_encode($l, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         break;
 
+    case $caminho === '/portal/academy/api':
+        require __DIR__ . '/app/academia.php';
+        exit;
+
     case $caminho === '/portal/api/pecas':
         header('Content-Type: application/json; charset=utf-8');
         header('Cache-Control: public, max-age=60');
