@@ -9,95 +9,40 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SobreRouteImport } from './routes/sobre'
-import { Route as QuemSomosRouteImport } from './routes/quem-somos'
-import { Route as PortalRouteImport } from './routes/portal'
-import { Route as NoticiasRouteImport } from './routes/noticias'
-import { Route as MateriaisRouteImport } from './routes/materiais'
-import { Route as EventosRouteImport } from './routes/eventos'
-import { Route as EmpresaRouteImport } from './routes/empresa'
-import { Route as DownloadsRouteImport } from './routes/downloads'
-import { Route as CursosRouteImport } from './routes/cursos'
-import { Route as BlogRouteImport } from './routes/blog'
-import { Route as ArtigosRouteImport } from './routes/artigos'
-import { Route as AdminRouteImport } from './routes/admin'
-import { Route as AcademyRouteImport } from './routes/academy'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AcademyRouteImport } from './routes/academy'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ArtigosRouteImport } from './routes/artigos'
+import { Route as BlogRouteImport } from './routes/blog'
+import { Route as CursosRouteImport } from './routes/cursos'
+import { Route as DownloadsRouteImport } from './routes/downloads'
+import { Route as EmpresaRouteImport } from './routes/empresa'
+import { Route as EventosRouteImport } from './routes/eventos'
+import { Route as MateriaisRouteImport } from './routes/materiais'
+import { Route as NoticiasRouteImport } from './routes/noticias'
+import { Route as PortalRouteImport } from './routes/portal'
+import { Route as QuemSomosRouteImport } from './routes/quem-somos'
+import { Route as SobreRouteImport } from './routes/sobre'
 import { Route as AcademyIndexRouteImport } from './routes/academy.index'
-import { Route as PortalSlugRouteImport } from './routes/portal_.$slug'
-import { Route as PortalColunistasRouteImport } from './routes/portal.colunistas'
-import { Route as MateriaisSlugRouteImport } from './routes/materiais_.$slug'
-import { Route as EventosSlugRouteImport } from './routes/eventos_.$slug'
-import { Route as AcademySolicitarAcessoRouteImport } from './routes/academy.solicitar-acesso'
-import { Route as AcademyLoginRouteImport } from './routes/academy.login'
-import { Route as AcademyInicioRouteImport } from './routes/academy.inicio'
-import { Route as AcademyDefinirSenhaRouteImport } from './routes/academy.definir-senha'
 import { Route as AcademyCatalogoRouteImport } from './routes/academy.catalogo'
-import { Route as PortalNoticiaSlugRouteImport } from './routes/portal.noticia.$slug'
-import { Route as PortalColunistaSlugRouteImport } from './routes/portal.colunista.$slug'
-import { Route as PortalCategoriaSlugRouteImport } from './routes/portal.categoria.$slug'
-import { Route as AcademyDemoTenantSlugRouteImport } from './routes/academy.demo.$tenantSlug'
+import { Route as AcademyDefinirSenhaRouteImport } from './routes/academy.definir-senha'
+import { Route as AcademyInicioRouteImport } from './routes/academy.inicio'
+import { Route as AcademyLoginRouteImport } from './routes/academy.login'
+import { Route as AcademySolicitarAcessoRouteImport } from './routes/academy.solicitar-acesso'
+import { Route as EventosSlugRouteImport } from './routes/eventos_.$slug'
+import { Route as MateriaisSlugRouteImport } from './routes/materiais_.$slug'
+import { Route as PortalColunistasRouteImport } from './routes/portal.colunistas'
+import { Route as PortalSlugRouteImport } from './routes/portal_.$slug'
 import { Route as AcademyCursoCourseSlugRouteImport } from './routes/academy.curso.$courseSlug'
+import { Route as AcademyDemoTenantSlugRouteImport } from './routes/academy.demo.$tenantSlug'
+import { Route as PortalCategoriaSlugRouteImport } from './routes/portal.categoria.$slug'
+import { Route as PortalColunistaSlugRouteImport } from './routes/portal.colunista.$slug'
+import { Route as PortalNoticiaSlugRouteImport } from './routes/portal.noticia.$slug'
 import { Route as AcademyCursoCourseSlugAprenderRouteImport } from './routes/academy.curso_.$courseSlug.aprender'
 
-const SobreRoute = SobreRouteImport.update({
-  id: '/sobre',
-  path: '/sobre',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const QuemSomosRoute = QuemSomosRouteImport.update({
-  id: '/quem-somos',
-  path: '/quem-somos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PortalRoute = PortalRouteImport.update({
-  id: '/portal',
-  path: '/portal',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NoticiasRoute = NoticiasRouteImport.update({
-  id: '/noticias',
-  path: '/noticias',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MateriaisRoute = MateriaisRouteImport.update({
-  id: '/materiais',
-  path: '/materiais',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EventosRoute = EventosRouteImport.update({
-  id: '/eventos',
-  path: '/eventos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EmpresaRoute = EmpresaRouteImport.update({
-  id: '/empresa',
-  path: '/empresa',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DownloadsRoute = DownloadsRouteImport.update({
-  id: '/downloads',
-  path: '/downloads',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CursosRoute = CursosRouteImport.update({
-  id: '/cursos',
-  path: '/cursos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ArtigosRoute = ArtigosRouteImport.update({
-  id: '/artigos',
-  path: '/artigos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminRoute = AdminRouteImport.update({
-  id: '/admin',
-  path: '/admin',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcademyRoute = AcademyRouteImport.update({
@@ -105,9 +50,64 @@ const AcademyRoute = AcademyRouteImport.update({
   path: '/academy',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArtigosRoute = ArtigosRouteImport.update({
+  id: '/artigos',
+  path: '/artigos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CursosRoute = CursosRouteImport.update({
+  id: '/cursos',
+  path: '/cursos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DownloadsRoute = DownloadsRouteImport.update({
+  id: '/downloads',
+  path: '/downloads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmpresaRoute = EmpresaRouteImport.update({
+  id: '/empresa',
+  path: '/empresa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EventosRoute = EventosRouteImport.update({
+  id: '/eventos',
+  path: '/eventos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MateriaisRoute = MateriaisRouteImport.update({
+  id: '/materiais',
+  path: '/materiais',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NoticiasRoute = NoticiasRouteImport.update({
+  id: '/noticias',
+  path: '/noticias',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalRoute = PortalRouteImport.update({
+  id: '/portal',
+  path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuemSomosRoute = QuemSomosRouteImport.update({
+  id: '/quem-somos',
+  path: '/quem-somos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SobreRoute = SobreRouteImport.update({
+  id: '/sobre',
+  path: '/sobre',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcademyIndexRoute = AcademyIndexRouteImport.update({
@@ -115,39 +115,9 @@ const AcademyIndexRoute = AcademyIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AcademyRoute,
 } as any)
-const PortalSlugRoute = PortalSlugRouteImport.update({
-  id: '/portal_/$slug',
-  path: '/portal/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PortalColunistasRoute = PortalColunistasRouteImport.update({
-  id: '/colunistas',
-  path: '/colunistas',
-  getParentRoute: () => PortalRoute,
-} as any)
-const MateriaisSlugRoute = MateriaisSlugRouteImport.update({
-  id: '/materiais_/$slug',
-  path: '/materiais/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EventosSlugRoute = EventosSlugRouteImport.update({
-  id: '/eventos_/$slug',
-  path: '/eventos/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AcademySolicitarAcessoRoute = AcademySolicitarAcessoRouteImport.update({
-  id: '/solicitar-acesso',
-  path: '/solicitar-acesso',
-  getParentRoute: () => AcademyRoute,
-} as any)
-const AcademyLoginRoute = AcademyLoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => AcademyRoute,
-} as any)
-const AcademyInicioRoute = AcademyInicioRouteImport.update({
-  id: '/inicio',
-  path: '/inicio',
+const AcademyCatalogoRoute = AcademyCatalogoRouteImport.update({
+  id: '/catalogo',
+  path: '/catalogo',
   getParentRoute: () => AcademyRoute,
 } as any)
 const AcademyDefinirSenhaRoute = AcademyDefinirSenhaRouteImport.update({
@@ -155,14 +125,54 @@ const AcademyDefinirSenhaRoute = AcademyDefinirSenhaRouteImport.update({
   path: '/definir-senha',
   getParentRoute: () => AcademyRoute,
 } as any)
-const AcademyCatalogoRoute = AcademyCatalogoRouteImport.update({
-  id: '/catalogo',
-  path: '/catalogo',
+const AcademyInicioRoute = AcademyInicioRouteImport.update({
+  id: '/inicio',
+  path: '/inicio',
   getParentRoute: () => AcademyRoute,
 } as any)
-const PortalNoticiaSlugRoute = PortalNoticiaSlugRouteImport.update({
-  id: '/noticia/$slug',
-  path: '/noticia/$slug',
+const AcademyLoginRoute = AcademyLoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => AcademyRoute,
+} as any)
+const AcademySolicitarAcessoRoute = AcademySolicitarAcessoRouteImport.update({
+  id: '/solicitar-acesso',
+  path: '/solicitar-acesso',
+  getParentRoute: () => AcademyRoute,
+} as any)
+const EventosSlugRoute = EventosSlugRouteImport.update({
+  id: '/eventos_/$slug',
+  path: '/eventos/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MateriaisSlugRoute = MateriaisSlugRouteImport.update({
+  id: '/materiais_/$slug',
+  path: '/materiais/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PortalColunistasRoute = PortalColunistasRouteImport.update({
+  id: '/colunistas',
+  path: '/colunistas',
+  getParentRoute: () => PortalRoute,
+} as any)
+const PortalSlugRoute = PortalSlugRouteImport.update({
+  id: '/portal_/$slug',
+  path: '/portal/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademyCursoCourseSlugRoute = AcademyCursoCourseSlugRouteImport.update({
+  id: '/curso/$courseSlug',
+  path: '/curso/$courseSlug',
+  getParentRoute: () => AcademyRoute,
+} as any)
+const AcademyDemoTenantSlugRoute = AcademyDemoTenantSlugRouteImport.update({
+  id: '/demo/$tenantSlug',
+  path: '/demo/$tenantSlug',
+  getParentRoute: () => AcademyRoute,
+} as any)
+const PortalCategoriaSlugRoute = PortalCategoriaSlugRouteImport.update({
+  id: '/categoria/$slug',
+  path: '/categoria/$slug',
   getParentRoute: () => PortalRoute,
 } as any)
 const PortalColunistaSlugRoute = PortalColunistaSlugRouteImport.update({
@@ -170,20 +180,10 @@ const PortalColunistaSlugRoute = PortalColunistaSlugRouteImport.update({
   path: '/colunista/$slug',
   getParentRoute: () => PortalRoute,
 } as any)
-const PortalCategoriaSlugRoute = PortalCategoriaSlugRouteImport.update({
-  id: '/categoria/$slug',
-  path: '/categoria/$slug',
+const PortalNoticiaSlugRoute = PortalNoticiaSlugRouteImport.update({
+  id: '/noticia/$slug',
+  path: '/noticia/$slug',
   getParentRoute: () => PortalRoute,
-} as any)
-const AcademyDemoTenantSlugRoute = AcademyDemoTenantSlugRouteImport.update({
-  id: '/demo/$tenantSlug',
-  path: '/demo/$tenantSlug',
-  getParentRoute: () => AcademyRoute,
-} as any)
-const AcademyCursoCourseSlugRoute = AcademyCursoCourseSlugRouteImport.update({
-  id: '/curso/$courseSlug',
-  path: '/curso/$courseSlug',
-  getParentRoute: () => AcademyRoute,
 } as any)
 const AcademyCursoCourseSlugAprenderRoute =
   AcademyCursoCourseSlugAprenderRouteImport.update({
@@ -408,88 +408,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sobre': {
-      id: '/sobre'
-      path: '/sobre'
-      fullPath: '/sobre'
-      preLoaderRoute: typeof SobreRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/quem-somos': {
-      id: '/quem-somos'
-      path: '/quem-somos'
-      fullPath: '/quem-somos'
-      preLoaderRoute: typeof QuemSomosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/portal': {
-      id: '/portal'
-      path: '/portal'
-      fullPath: '/portal'
-      preLoaderRoute: typeof PortalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/noticias': {
-      id: '/noticias'
-      path: '/noticias'
-      fullPath: '/noticias'
-      preLoaderRoute: typeof NoticiasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/materiais': {
-      id: '/materiais'
-      path: '/materiais'
-      fullPath: '/materiais'
-      preLoaderRoute: typeof MateriaisRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/eventos': {
-      id: '/eventos'
-      path: '/eventos'
-      fullPath: '/eventos'
-      preLoaderRoute: typeof EventosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/empresa': {
-      id: '/empresa'
-      path: '/empresa'
-      fullPath: '/empresa'
-      preLoaderRoute: typeof EmpresaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/downloads': {
-      id: '/downloads'
-      path: '/downloads'
-      fullPath: '/downloads'
-      preLoaderRoute: typeof DownloadsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cursos': {
-      id: '/cursos'
-      path: '/cursos'
-      fullPath: '/cursos'
-      preLoaderRoute: typeof CursosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/artigos': {
-      id: '/artigos'
-      path: '/artigos'
-      fullPath: '/artigos'
-      preLoaderRoute: typeof ArtigosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin': {
-      id: '/admin'
-      path: '/admin'
-      fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/academy': {
@@ -499,11 +422,88 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AcademyRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/artigos': {
+      id: '/artigos'
+      path: '/artigos'
+      fullPath: '/artigos'
+      preLoaderRoute: typeof ArtigosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cursos': {
+      id: '/cursos'
+      path: '/cursos'
+      fullPath: '/cursos'
+      preLoaderRoute: typeof CursosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/downloads': {
+      id: '/downloads'
+      path: '/downloads'
+      fullPath: '/downloads'
+      preLoaderRoute: typeof DownloadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/empresa': {
+      id: '/empresa'
+      path: '/empresa'
+      fullPath: '/empresa'
+      preLoaderRoute: typeof EmpresaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/eventos': {
+      id: '/eventos'
+      path: '/eventos'
+      fullPath: '/eventos'
+      preLoaderRoute: typeof EventosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/materiais': {
+      id: '/materiais'
+      path: '/materiais'
+      fullPath: '/materiais'
+      preLoaderRoute: typeof MateriaisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/noticias': {
+      id: '/noticias'
+      path: '/noticias'
+      fullPath: '/noticias'
+      preLoaderRoute: typeof NoticiasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal': {
+      id: '/portal'
+      path: '/portal'
+      fullPath: '/portal'
+      preLoaderRoute: typeof PortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quem-somos': {
+      id: '/quem-somos'
+      path: '/quem-somos'
+      fullPath: '/quem-somos'
+      preLoaderRoute: typeof QuemSomosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre': {
+      id: '/sobre'
+      path: '/sobre'
+      fullPath: '/sobre'
+      preLoaderRoute: typeof SobreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/academy/': {
@@ -513,53 +513,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AcademyIndexRouteImport
       parentRoute: typeof AcademyRoute
     }
-    '/portal_/$slug': {
-      id: '/portal_/$slug'
-      path: '/portal/$slug'
-      fullPath: '/portal/$slug'
-      preLoaderRoute: typeof PortalSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/portal/colunistas': {
-      id: '/portal/colunistas'
-      path: '/colunistas'
-      fullPath: '/portal/colunistas'
-      preLoaderRoute: typeof PortalColunistasRouteImport
-      parentRoute: typeof PortalRoute
-    }
-    '/materiais_/$slug': {
-      id: '/materiais_/$slug'
-      path: '/materiais/$slug'
-      fullPath: '/materiais/$slug'
-      preLoaderRoute: typeof MateriaisSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/eventos_/$slug': {
-      id: '/eventos_/$slug'
-      path: '/eventos/$slug'
-      fullPath: '/eventos/$slug'
-      preLoaderRoute: typeof EventosSlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/academy/solicitar-acesso': {
-      id: '/academy/solicitar-acesso'
-      path: '/solicitar-acesso'
-      fullPath: '/academy/solicitar-acesso'
-      preLoaderRoute: typeof AcademySolicitarAcessoRouteImport
-      parentRoute: typeof AcademyRoute
-    }
-    '/academy/login': {
-      id: '/academy/login'
-      path: '/login'
-      fullPath: '/academy/login'
-      preLoaderRoute: typeof AcademyLoginRouteImport
-      parentRoute: typeof AcademyRoute
-    }
-    '/academy/inicio': {
-      id: '/academy/inicio'
-      path: '/inicio'
-      fullPath: '/academy/inicio'
-      preLoaderRoute: typeof AcademyInicioRouteImport
+    '/academy/catalogo': {
+      id: '/academy/catalogo'
+      path: '/catalogo'
+      fullPath: '/academy/catalogo'
+      preLoaderRoute: typeof AcademyCatalogoRouteImport
       parentRoute: typeof AcademyRoute
     }
     '/academy/definir-senha': {
@@ -569,18 +527,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AcademyDefinirSenhaRouteImport
       parentRoute: typeof AcademyRoute
     }
-    '/academy/catalogo': {
-      id: '/academy/catalogo'
-      path: '/catalogo'
-      fullPath: '/academy/catalogo'
-      preLoaderRoute: typeof AcademyCatalogoRouteImport
+    '/academy/inicio': {
+      id: '/academy/inicio'
+      path: '/inicio'
+      fullPath: '/academy/inicio'
+      preLoaderRoute: typeof AcademyInicioRouteImport
       parentRoute: typeof AcademyRoute
     }
-    '/portal/noticia/$slug': {
-      id: '/portal/noticia/$slug'
-      path: '/noticia/$slug'
-      fullPath: '/portal/noticia/$slug'
-      preLoaderRoute: typeof PortalNoticiaSlugRouteImport
+    '/academy/login': {
+      id: '/academy/login'
+      path: '/login'
+      fullPath: '/academy/login'
+      preLoaderRoute: typeof AcademyLoginRouteImport
+      parentRoute: typeof AcademyRoute
+    }
+    '/academy/solicitar-acesso': {
+      id: '/academy/solicitar-acesso'
+      path: '/solicitar-acesso'
+      fullPath: '/academy/solicitar-acesso'
+      preLoaderRoute: typeof AcademySolicitarAcessoRouteImport
+      parentRoute: typeof AcademyRoute
+    }
+    '/eventos_/$slug': {
+      id: '/eventos_/$slug'
+      path: '/eventos/$slug'
+      fullPath: '/eventos/$slug'
+      preLoaderRoute: typeof EventosSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/materiais_/$slug': {
+      id: '/materiais_/$slug'
+      path: '/materiais/$slug'
+      fullPath: '/materiais/$slug'
+      preLoaderRoute: typeof MateriaisSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/portal/colunistas': {
+      id: '/portal/colunistas'
+      path: '/colunistas'
+      fullPath: '/portal/colunistas'
+      preLoaderRoute: typeof PortalColunistasRouteImport
+      parentRoute: typeof PortalRoute
+    }
+    '/portal_/$slug': {
+      id: '/portal_/$slug'
+      path: '/portal/$slug'
+      fullPath: '/portal/$slug'
+      preLoaderRoute: typeof PortalSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academy/curso/$courseSlug': {
+      id: '/academy/curso/$courseSlug'
+      path: '/curso/$courseSlug'
+      fullPath: '/academy/curso/$courseSlug'
+      preLoaderRoute: typeof AcademyCursoCourseSlugRouteImport
+      parentRoute: typeof AcademyRoute
+    }
+    '/academy/demo/$tenantSlug': {
+      id: '/academy/demo/$tenantSlug'
+      path: '/demo/$tenantSlug'
+      fullPath: '/academy/demo/$tenantSlug'
+      preLoaderRoute: typeof AcademyDemoTenantSlugRouteImport
+      parentRoute: typeof AcademyRoute
+    }
+    '/portal/categoria/$slug': {
+      id: '/portal/categoria/$slug'
+      path: '/categoria/$slug'
+      fullPath: '/portal/categoria/$slug'
+      preLoaderRoute: typeof PortalCategoriaSlugRouteImport
       parentRoute: typeof PortalRoute
     }
     '/portal/colunista/$slug': {
@@ -590,26 +604,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalColunistaSlugRouteImport
       parentRoute: typeof PortalRoute
     }
-    '/portal/categoria/$slug': {
-      id: '/portal/categoria/$slug'
-      path: '/categoria/$slug'
-      fullPath: '/portal/categoria/$slug'
-      preLoaderRoute: typeof PortalCategoriaSlugRouteImport
+    '/portal/noticia/$slug': {
+      id: '/portal/noticia/$slug'
+      path: '/noticia/$slug'
+      fullPath: '/portal/noticia/$slug'
+      preLoaderRoute: typeof PortalNoticiaSlugRouteImport
       parentRoute: typeof PortalRoute
-    }
-    '/academy/demo/$tenantSlug': {
-      id: '/academy/demo/$tenantSlug'
-      path: '/demo/$tenantSlug'
-      fullPath: '/academy/demo/$tenantSlug'
-      preLoaderRoute: typeof AcademyDemoTenantSlugRouteImport
-      parentRoute: typeof AcademyRoute
-    }
-    '/academy/curso/$courseSlug': {
-      id: '/academy/curso/$courseSlug'
-      path: '/curso/$courseSlug'
-      fullPath: '/academy/curso/$courseSlug'
-      preLoaderRoute: typeof AcademyCursoCourseSlugRouteImport
-      parentRoute: typeof AcademyRoute
     }
     '/academy/curso_/$courseSlug/aprender': {
       id: '/academy/curso_/$courseSlug/aprender'
