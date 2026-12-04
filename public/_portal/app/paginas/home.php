@@ -26,6 +26,7 @@ $palco = array_merge($palco, $pega(5 - count($palco)));
 $lado = $pega(4);
 $ult_lead = $pega(1);
 $ult_linhas = $pega(6);
+$ult_mais = $pega(3);
 $lidas = mais_lidas(5);
 $titulo_lidas = $lidas ? 'Mais lidas' : 'Para ler agora';
 if (!$lidas) $lidas = $pega(5);
@@ -47,6 +48,8 @@ $monta = function (array $fora, int $min) use ($eds): array {
 };
 $blocos = $monta($usados, 3);
 if (count($blocos) < 3) $blocos = $monta([$palco[0]['id'] => 1], 2);
+// os três blocos com o mesmo número de chamadas, para os cartões terminarem alinhados
+if ($blocos) { $n = min(array_map(fn($b) => count($b[1]), $blocos)); foreach ($blocos as &$b) $b[1] = array_slice($b[1], 0, $n); unset($b); }
 $todas_eds = editorias();
 usort($todas_eds, fn($x, $y) => $y['n'] <=> $x['n'] ?: strcmp($y['ultima'], $x['ultima']));
 
@@ -87,7 +90,7 @@ cabecalho([
 <section class="sec" aria-labelledby="ult-t"><div class="wrap">
   <header class="sec__h"><p class="rotulo">Atualizado <?= e(quando($todas[0]['publicado_em'])) ?></p><h2 id="ult-t">Últimas do mercado condominial</h2><a class="mais" href="/portal/ultimas">Todas as notícias<?= ic('seta') ?></a></header>
   <div class="ult">
-    <?php if ($ult_lead): ?><div class="ult__lead caixa"><?= cartao($ult_lead[0], 'h3', true, true) ?></div><?php endif ?>
+    <?php if ($ult_lead): ?><div class="ult__lead caixa"><?= cartao($ult_lead[0], 'h3', true, true) ?><?php if ($ult_mais): ?><ul class="topicos ult__mais"><?php foreach ($ult_mais as $a) echo topico($a); ?></ul><?php endif ?></div><?php endif ?>
     <div class="ult__linhas caixa"><?php foreach ($ult_linhas as $a) echo linha($a, 'h3', true); ?></div>
     <aside class="ult__lado">
       <?= slot('home-lateral') ?>
