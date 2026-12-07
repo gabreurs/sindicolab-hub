@@ -336,6 +336,79 @@ case 'numeros':
         'por_aparelho' => q("select d.disp, sum(d.exib) exib, sum(d.cliq) cliq from dias d join pecas p on p.id = d.peca_id where $onde group by d.disp", $p),
     ]);
 
+/* ---------- telas no modelo do painel da UC ---------- */
+case 'uc_midia':
+    exige('editor', 'midia');
+    $tot = [];
+    foreach (q("select p.campanha_id c, sum(d.exib) e, sum(d.cliq) k from dias d join pecas p on p.id = d.peca_id where d.pos <> 'apoiadores' group by p.campanha_id") as $l) $tot[(int)$l['c']] = [(int)$l['e'], (int)$l['k']];
+    $pecas = q("select * from pecas where situacao <> 'removida' order by id");
+    $camps = array_map(function ($c) use ($pecas, $tot) {
+        $l = array_values(array_map(function ($p) {
+            $p['id'] = (int)$p['id']; $p['campanha_id'] = (int)$p['campanha_id']; $p['w'] = (int)$p['w']; $p['h'] = (int)$p['h'];
+            $p['posicoes'] = array_values(array_filter(json_decode($p['posicoes'], true) ?: [], fn($x) => isset(POSICOES[$x])));
+            $p['temas'] = json_decode($p['temas'] ?? '[]', true) ?: [];
+            if ($p['tipo'] === 'composta') $p['arte'] = json_decode($p['arte'], true);
+            return $p;
+        }, array_filter($pecas, fn($p) => (int)$p['campanha_id'] === (int)$c['id'])));
+        return ['id' => (int)$c['id'], 'anunciante_id' => (int)$c['anunciante_id'], 'anunciante' => $c['anunciante'], 'nome' => $c['nome'], 'inicio' => $c['inicio'], 'fim' => $c['fim'],
+            'exclusiva' => (int)$c['exclusiva'], 'preferencial' => (int)$c['peso'] > 1 ? 1 : 0, 'situacao' => $c['situacao'] === 'encerrada' ? 'ativa' : $c['situacao'], 'por' => $c['por'],
+            'pecas' => $l, 'exib' => $tot[(int)$c['id']][0] ?? 0, 'cliq' => $tot[(int)$c['id']][1] ?? 0];
+    }, q('select c.*, a.nome anunciante from campanhas c join anunciantes a on a.id = c.anunciante_id order by a.nome collate nocase, c.id desc'));
+    sai(['hoje' => hoje(), 'inicio' => q1('select min(dia) d from dias')['d'] ?? hoje(), 'campanhas' => $camps,
+        'anunciantes' => q('select id, nome from anunciantes order by nome collate nocase'),
+        'temas' => q('select slug, nome from categorias where ativa = 1 order by ordem'),
+        'adsense' => ['cliente' => config('adsense_client', ''), 'ads_txt' => ads_txt_ok()]]);
+
+case 'campanha_situacao':
+    exige('editor', 'midia');
+    run('update campanhas set situacao = ? where id = ?', [$s('situacao') === 'pausada' ? 'pausada' : 'ativa', (int)($in['id'] ?? 0)]);
+    sai(['ok' => 1]);
+
+case 'peca_mudar': // troca parcial: só o que vier (nome, link, lugares, assuntos, situação, arte)
+    exige('editor', 'midia');
+    $p = q1('select * from pecas where id = ?', [(int)($in['id'] ?? 0)]) ?? erro('Banner não encontrado.', 404);
+    $m = [];
+    if (array_key_exists('nome', $in)) $m['nome'] = mb_substr($s('nome'), 0, 80) ?: 'Banner';
+    if (array_key_exists('link', $in)) { $l = $s('link'); if ($l !== '' && !preg_match('#^(https?://|/)#', $l)) $l = 'https://' . $l; $m['link'] = $l ?: null; }
+    if (array_key_exists('posicoes', $in)) $m['posicoes'] = json_encode(array_values(array_filter((array)$in['posicoes'], fn($x) => isset(POSICOES[$x]))));
+    if (array_key_exists('temas', $in)) $m['temas'] = json_encode(array_values(array_map('strval', (array)$in['temas'])));
+    if (array_key_exists('situacao', $in)) $m['situacao'] = in_array($s('situacao'), ['ativa', 'pausada', 'removida'], true) ? $s('situacao') : $p['situacao'];
+    if ($s('arte') !== '' && $p['tipo'] === 'imagem') { $m['arte'] = $s('arte'); $m['w'] = (int)($in['w'] ?? 0); $m['h'] = (int)($in['h'] ?? 0); }
+    if ($m) run('update pecas set ' . implode(', ', array_map(fn($k) => "$k = ?", array_keys($m))) . ' where id = ?', [...array_values($m), $p['id']]);
+    sai(['ok' => 1]);
+
+case 'apoiadores':
+    exige('editor', 'midia');
+    $desde = (new DateTimeImmutable('-29 days'))->format('Y-m-d');
+    sai(['lista' => q("select a.*, coalesce(sum(d.exib), 0) exib, coalesce(sum(d.cliq), 0) cliq from apoiadores a left join dias d on d.peca_id = a.id + 1000000 and d.pos = 'apoiadores' and d.dia >= ?
+        group by a.id order by a.ordem, a.id", [$desde])]);
+
+case 'apoiador_salvar':
+    exige('editor', 'midia');
+    if ($s('nome') === '') erro('Diga o nome do parceiro.');
+    $l = $s('link'); if ($l !== '' && !preg_match('#^https?://#', $l)) $l = 'https://' . $l;
+    if ($id = (int)($in['id'] ?? 0)) {
+        run('update apoiadores set nome = ?, link = ?' . ($s('logo') ? ', logo = ?' : '') . ' where id = ?', array_merge([$s('nome'), $l ?: null], $s('logo') ? [$s('logo')] : [], [$id]));
+    } else {
+        if ($s('logo') === '') erro('Envie o logo.');
+        run('insert into apoiadores (nome, logo, link, ordem, ativo) values (?, ?, ?, (select coalesce(max(ordem), 0) + 1 from apoiadores), 1)', [$s('nome'), $s('logo'), $l ?: null]);
+    }
+    sai(['ok' => 1]);
+
+case 'apoiador_ligar':
+    exige('editor', 'midia');
+    run('update apoiadores set ativo = ? where id = ?', [!empty($in['ativo']) ? 1 : 0, (int)($in['id'] ?? 0)]);
+    sai(['ok' => 1]);
+
+case 'apoiador_mover':
+    exige('editor', 'midia');
+    $l = array_column(q('select id from apoiadores order by ordem, id'), 'id');
+    $k = array_search((int)($in['id'] ?? 0), array_map('intval', $l), true);
+    $j = $k === false ? false : $k + ((int)($in['passo'] ?? 1) > 0 ? 1 : -1);
+    if ($k !== false && isset($l[$j])) { [$l[$k], $l[$j]] = [$l[$j], $l[$k]]; }
+    foreach ($l as $i => $id) run('update apoiadores set ordem = ? where id = ?', [$i + 1, $id]);
+    sai(['ok' => 1]);
+
 /* ---------- relatórios e devolutiva (mesmo mecanismo do portal da UC) ---------- */
 case 'relatorios':
     exige('editor', 'midia');
@@ -516,6 +589,14 @@ case 'usuario_salvar':
     if (q1('select 1 from usuarios where email = ?', [$email])) erro('Este e-mail já está na equipe.');
     run('insert into usuarios (nome, email, papel, criado) values (?, ?, ?, ?)', [$s('nome'), $email, $papel, $agora]);
     sai(['ok' => 1, 'link' => novo_convite((int)db()->lastInsertId())]);
+
+case 'usuario_papel':
+    $quem = exige();
+    $id = (int)($in['id'] ?? 0);
+    if (!isset(PAPEIS[$s('papel')])) erro('Papel inválido.');
+    if ($id === (int)$quem['id']) erro('Você não pode mudar o seu próprio acesso.');
+    run('update usuarios set papel = ? where id = ?', [$s('papel'), $id]);
+    sai(['ok' => 1]);
 
 case 'usuario_link':
     exige();

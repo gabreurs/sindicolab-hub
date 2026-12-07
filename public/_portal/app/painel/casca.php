@@ -13,7 +13,10 @@ header("Content-Security-Policy: frame-ancestors 'none'");
 <title>Painel do Portal | SíndicoLab</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/Inter-Variable.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..700&display=swap">
 <link rel="stylesheet" href="<?= v('painel.css') ?>">
+<link rel="stylesheet" href="<?= v('painel-uc.css') ?>">
 </head>
 <body>
 <div id="painel"><div class="carregando">Carregando o painel…</div></div>

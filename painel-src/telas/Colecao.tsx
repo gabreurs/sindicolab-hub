@@ -2,7 +2,7 @@
 // dos campos de cada coleção. Os dados vêm de registros (SQLite), importados do backup do Supabase de 27/11.
 import { useEffect, useMemo, useState } from 'react';
 import { api, enviarImagem } from '../api';
-import { Aviso, Botao, Campo, Modal, toast, Vazio } from '../ui';
+import { Modal, toast } from '../ui';
 
 type Tipo = 'texto' | 'area' | 'datahora' | 'check' | 'numero' | 'cor' | 'url' | 'imagem' | 'pdf' | 'select';
 export type CampoDef = { k: string; n: string; t?: Tipo; op?: [string, string][]; aux?: 'orgs' | 'cursos' | 'modulos' | 'categorias_curso'; vazio?: string; dica?: string; largo?: boolean };
@@ -66,47 +66,52 @@ export function Colecao({ titulo, desc, abas }: { titulo: string; desc: string; 
     let el;
     switch (c.t) {
       case 'area': el = <textarea rows={c.largo ? 8 : 3} value={v ?? ''} onChange={(e) => set(e.target.value)} />; break;
-      case 'check': return <label key={c.k} className="ck-l"><input type="checkbox" checked={!!v} onChange={(e) => set(e.target.checked)} /> {c.n}</label>;
+      case 'check': return <label key={c.k} className="pn-chk"><input type="checkbox" checked={!!v} onChange={(e) => set(e.target.checked)} /><span>{c.n}</span></label>;
       case 'datahora': el = <input type="datetime-local" value={paraInput(v)} onChange={(e) => set(e.target.value ? new Date(e.target.value).toISOString() : null)} />; break;
       case 'numero': el = <input type="number" value={v ?? ''} onChange={(e) => set(e.target.value === '' ? null : e.target.value)} />; break;
-      case 'cor': el = <div className="lin2"><input type="color" value={v || '#000000'} onChange={(e) => set(e.target.value)} /><input value={v ?? ''} onChange={(e) => set(e.target.value)} /></div>; break;
+      case 'cor': el = <span className="pn-cor"><input type="color" value={v || '#000000'} onChange={(e) => set(e.target.value)} /><input value={v ?? ''} onChange={(e) => set(e.target.value)} /></span>; break;
       case 'select': el = <select value={v ?? ''} onChange={(e) => set(e.target.value || null)}><option value="">{c.vazio ?? '—'}</option>{opcoes(c).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>; break;
-      case 'imagem': case 'pdf': el = <div className="arq">{v && (c.t === 'imagem' ? <img src={v} alt="" /> : <a href={v} target="_blank" rel="noopener">Abrir o arquivo</a>)}
+      case 'imagem': case 'pdf': el = <span className="pn-arq">{v && (c.t === 'imagem' ? <img src={v} alt="" /> : <a href={v} target="_blank" rel="noopener">Abrir o arquivo</a>)}
         <input value={v ?? ''} onChange={(e) => set(e.target.value)} placeholder="Endereço do arquivo" />
-        <label className="bt bt--claro">Enviar {c.t === 'imagem' ? 'imagem' : 'PDF'}<input type="file" hidden accept={c.t === 'imagem' ? 'image/*' : 'application/pdf'} onChange={(e) => subir(c, e.target.files?.[0])} /></label></div>; break;
+        <span className="pn-b">Enviar {c.t === 'imagem' ? 'imagem' : 'PDF'}<input type="file" className="pn-so" accept={c.t === 'imagem' ? 'image/*' : 'application/pdf'} onChange={(e) => subir(c, e.target.files?.[0])} /></span></span>; break;
       default: el = <input type={c.t === 'url' ? 'url' : 'text'} value={v ?? ''} onChange={(e) => set(e.target.value)} />;
     }
-    return <Campo key={c.k} rotulo={c.n} dica={c.dica}>{el}</Campo>;
+    return <label key={c.k} className="pn-c"><span>{c.n}</span>{el}{c.dica && <small className="pn-fraco">{c.dica}</small>}</label>;
   };
 
   return (
-    <div className="pg">
-      <header className="pg__h"><div><h1>{titulo}</h1><p>{desc}</p></div>
-        {d?.editavel && <Botao tipo="amb" icone="mais" onClick={() => setEd({ ...(aba.novo || {}), ...(aba.filtro && f ? { [aba.filtro.k]: f } : {}) })}>Novo</Botao>}</header>
-      <div className="barra-f">
-        {abas.length > 1 && <div className="abas" role="tablist">{abas.map((a, k) => <button key={a.col} type="button" role="tab" aria-selected={k === i} className={k === i ? 'on' : ''} onClick={() => setI(k)}>{a.n}</button>)}</div>}
-        {aba.filtro && d && <select className="busca" value={f} onChange={(e) => setF(e.target.value)} aria-label={aba.filtro.n}><option value="">{aba.filtro.vazio || 'Todos'}</option>{opcoes(aba.filtro).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}
-        <input className="busca" type="search" placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar" />
+    <>
+      <div className="pn-cab"><h1>{titulo}</h1>
+        {d?.editavel && <button type="button" className="pn-b pn-b--ok" onClick={() => setEd({ ...(aba.novo || {}), ...(aba.filtro && f ? { [aba.filtro.k]: f } : {}) })}>Novo</button>}
+        <p>{desc}</p></div>
+      {abas.length > 1 && <nav className="pn-fichas" aria-label="Listas">{abas.map((a, k) => <button key={a.col} type="button" aria-pressed={k === i} onClick={() => setI(k)}>{a.n}</button>)}</nav>}
+      <div className="pn-busca">
+        {aba.filtro && d && <select className="pn-campo" value={f} onChange={(e) => setF(e.target.value)} aria-label={aba.filtro.n}><option value="">{aba.filtro.vazio || 'Todos'}</option>{opcoes(aba.filtro).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>}
+        <input className="pn-campo" type="search" placeholder="Buscar" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Buscar" />
       </div>
-      <p className="nota">{aba.desc}</p>
-      {erro && <Aviso tipo="erro">{erro}</Aviso>}
-      {d && (lista.length ? (
-        <div className="tb" style={{ ['--cols' as any]: aba.colunas.length }}>
-          <div className="tb__h">{aba.colunas.map((k) => <span key={k}>{porK[k]?.n ?? k}</span>)}</div>
-          {lista.map((r: any) => (
-            <button type="button" key={r.id} className="tb__l" onClick={() => setEd({ ...r })}>
-              {aba.colunas.map((k, n) => <span key={k} className={n ? '' : 'tb__t'}>{valorTexto(r[k], porK[k], aux)}</span>)}
-            </button>
-          ))}
-          <div className="tb__p">{lista.length} item(ns)</div>
-        </div>
-      ) : <Vazio titulo="Nada por aqui">{q || f ? 'Nenhum item com esse filtro.' : 'Esta lista ainda está vazia.'}</Vazio>)}
+      {erro && <p className="pn-erro" role="alert">{erro}</p>}
+      <section className="pn-caixa">
+        <p className="pn-fraco">{aba.desc}</p>
+        {!d ? <p className="pn-fraco">Carregando…</p> : lista.length ? (
+          <div className="pn-tab pn-tab--lista">
+            <table>
+              <thead><tr>{aba.colunas.map((k) => <th key={k} scope="col">{porK[k]?.n ?? k}</th>)}</tr></thead>
+              <tbody>{lista.map((r: any) => (
+                <tr key={r.id} tabIndex={0} onClick={() => setEd({ ...r })} onKeyDown={(e) => e.key === 'Enter' && setEd({ ...r })}>
+                  {aba.colunas.map((k, n) => n ? <td key={k}>{valorTexto(r[k], porK[k], aux)}</td> : <th key={k} scope="row">{valorTexto(r[k], porK[k], aux)}</th>)}
+                </tr>
+              ))}</tbody>
+            </table>
+            <p className="pn-fraco">{lista.length} {lista.length === 1 ? 'item' : 'itens'}. Clique numa linha para {d.editavel ? 'editar' : 'ver'}.</p>
+          </div>
+        ) : <p className="pn-vazio">{q || f ? 'Nenhum item com esse filtro.' : 'Esta lista ainda está vazia.'}</p>}
+      </section>
       <Modal titulo={ed?.id ? `Editar ${aba.titulo}` : `Novo: ${aba.titulo}`} aberto={!!ed} fechar={() => setEd(null)} largo>
-        {ed && <div className="form">
+        {ed && <div className="pn pn-form pn-modal">
           {d?.editavel ? aba.campos.map(campo) : <dl className="ficha">{aba.campos.map((c) => <div key={c.k}><dt>{c.n}</dt><dd>{valorTexto(ed[c.k], c, aux)}</dd></div>)}</dl>}
-          {d?.editavel && <div className="form__pe"><Botao tipo="tinta" onClick={salvar} disabled={indo}>{indo ? 'Salvando…' : 'Salvar'}</Botao>{ed.id && <Botao tipo="perigo" icone="lixo" onClick={excluir}>Excluir</Botao>}</div>}
+          {d?.editavel && <div className="pn-pe"><button type="button" className="pn-b pn-b--ok" onClick={salvar} disabled={indo}>{indo ? 'Salvando…' : 'Salvar'}</button>{ed.id && <button type="button" className="pn-link1 pn-link1--sai" onClick={excluir}>Excluir</button>}</div>}
         </div>}
       </Modal>
-    </div>
+    </>
   );
 }
