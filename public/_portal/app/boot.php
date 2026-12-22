@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/compat.php';
 
-const SITE = 'https://sindicolab.com.br';
+const SITE = 'https://sindicolab.com';
 const NOME = 'Portal SíndicoLab';
 const SUBSTACK = 'https://substack.com/@sindicolab';
 const YOUTUBE = 'https://www.youtube.com/@SindicoLab/videos';
@@ -72,8 +72,11 @@ function ajustes($pdo): void {
     }
     importar_portas($pdo);
     ajustar_seo($pdo);
+    importar_reescritas($pdo);
+    recolher_exemplos($pdo);
     importar_supabase($pdo);
     importar_contas($pdo);
+    semear_materiais($pdo);
 }
 
 /**
@@ -109,6 +112,23 @@ function importar_contas($pdo): void {
     $ins = $pdo->prepare('insert or ignore into acad_contas (id, email, senha, criado) values (?, ?, ?, ?)');
     foreach ($d['_contas'] as $c) $ins->execute([$c['id'], strtolower($c['email']), $c['senha'], $c['criado'] ?: date('c')]);
     $pdo->prepare("insert into config (k, v) values ('contas_importadas', ?)")->execute([date('c')]);
+}
+
+/** Materiais gratuitos do SíndicoLab (12/2026): entram uma vez no painel (Site > Materiais); depois são do painel. */
+function semear_materiais($pdo): void {
+    $arq = __DIR__ . '/materiais-semente.json';
+    if (!is_file($arq)) return;
+    $assin = md5_file($arq);
+    $v = $pdo->query("select v from config where k = 'materiais_semente'")->fetch();
+    if ($v && $v['v'] === $assin) return;
+    $ja = [];
+    foreach ($pdo->query("select id, dados from registros where colecao = 'materiais'")->fetchAll() as $r) { $ja[$r['id']] = 1; $ja[json_decode($r['dados'], true)['slug'] ?? ''] = 1; }
+    $ins = $pdo->prepare("insert into registros (colecao, id, dados, ordem, atualizado) values ('materiais', ?, ?, ?, ?)");
+    foreach (json_decode(file_get_contents($arq), true) ?: [] as $m) {
+        if (isset($ja[$m['id']]) || isset($ja[$m['slug']])) continue;
+        $ins->execute([$m['id'], json_encode($m + ['created_at' => date('c'), 'updated_at' => date('c')], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), (int)$m['sort_order'], date('c')]);
+    }
+    $pdo->prepare("insert into config (k, v) values ('materiais_semente', ?) on conflict(k) do update set v = excluded.v")->execute([$assin]);
 }
 
 /** Registros de uma coleção (o que era do /admin), já decodificados, na ordem. */
@@ -151,6 +171,7 @@ function ajustar_seo($pdo): void {
  * Respostas permanentes do método Portas de Entrada: cada arquivo de app/portas vira uma matéria (origem 'portas'),
  * publicada pela Redação. Só entra o que ainda não existe (pelo slug); depois disso a matéria é do painel, e editar lá
  * não é desfeito por aqui. O cabeçalho de cada arquivo é um comentário com "chave: valor".
+ * app/portas/_calendario.json ({"slug": "ISO 8601"}) diz quando cada resposta entra no ar; sem data no calendário, entra na hora.
  */
 function importar_portas($pdo): void {
     $arqs = glob(__DIR__ . '/portas/*.html') ?: [];
@@ -162,28 +183,119 @@ function importar_portas($pdo): void {
     $cat = $pdo->query('select slug, id from categorias')->fetchAll(PDO::FETCH_KEY_PAIR);
     $aut = $pdo->query("select id from autores where slug = 'redacao-sindicolab'")->fetch()['id'] ?? null;
     $tem = $pdo->prepare('select 1 from artigos where slug = ?');
-    $ins = $pdo->prepare("insert into artigos (slug, titulo, resumo, html, categoria_id, autor_id, estado, publicado_em, atualizado_em, seo_titulo, seo_desc, origem)
-        values (?, ?, ?, ?, ?, ?, 'publicado', ?, ?, ?, ?, 'portas')");
+    $ins = $pdo->prepare("insert into artigos (slug, titulo, resumo, html, categoria_id, autor_id, estado, publicado_em, atualizado_em, seo_titulo, seo_desc, frase, origem)
+        values (?, ?, ?, ?, ?, ?, 'publicado', ?, ?, ?, ?, ?, 'portas')");
+    $cal = [];
+    if (is_file($c = __DIR__ . '/portas/_calendario.json')) {
+        $cal = json_decode((string)file_get_contents($c), true);
+        // calendário quebrado não pode pôr tudo no ar de uma vez: não importa nada até ele voltar a ser lido
+        if (!is_array($cal)) { error_log('[portal] portas: _calendario.json ilegível'); return; }
+    }
     $pdo->beginTransaction();
     try {
         $base = time();
         foreach ($arqs as $i => $f) {
-            $txt = file_get_contents($f);
-            if (!preg_match('#^\s*<!--(.*?)-->(.*)$#s', $txt, $m)) continue;
-            $h = [];
-            foreach (preg_split('/\R/', trim($m[1])) as $l) if (preg_match('/^(\w+):\s*(.+)$/u', trim($l), $k)) $h[$k[1]] = trim($k[2]);
+            if (!($peca = ler_peca($f))) continue;
+            [$h, $corpo] = $peca;
             $slug = basename($f, '.html');
             $tem->execute([$slug]);
             if ($tem->fetch() || empty($h['titulo'])) continue;
-            $quando = date('c', $base - $i * 60);
-            $ins->execute([$slug, $h['titulo'], $h['resumo'] ?? '', trim($m[2]), $cat[$h['categoria'] ?? ''] ?? null, $aut, $quando, $quando,
-                $h['seo_titulo'] ?? null, $h['seo_desc'] ?? null]);
+            // date('c') no fuso do servidor: as listas comparam publicado_em como texto
+            $t = isset($cal[$slug]) ? strtotime((string)$cal[$slug]) : false;
+            if (isset($cal[$slug]) && $t === false) continue;
+            $quando = date('c', $t ?: $base - $i * 60);
+            $ins->execute([$slug, $h['titulo'], $h['resumo'] ?? '', $corpo, $cat[$h['categoria'] ?? ''] ?? null, $aut, $quando, $quando,
+                $h['seo_titulo'] ?? null, $h['seo_desc'] ?? null, $h['frase'] ?? '']);
         }
         $pdo->prepare("insert into config (k, v) values ('portas_arquivos', ?) on conflict(k) do update set v = excluded.v")->execute([$assin]);
         $pdo->commit();
     } catch (Throwable $e) {
         $pdo->rollBack();
         error_log('[portal] portas: ' . $e->getMessage());
+    }
+}
+
+/** Arquivo de matéria: comentário com "chave: valor" e, depois dele, o corpo em HTML. Devolve [cabeçalho, corpo] ou null. */
+function ler_peca(string $arq): ?array {
+    if (!preg_match('#^\s*<!--(.*?)-->(.*)$#s', preg_replace('/^\xEF\xBB\xBF/', '', (string)file_get_contents($arq)), $m)) return null;
+    $h = [];
+    foreach (preg_split('/\R/', trim($m[1])) as $l) if (preg_match('/^(\w+):\s*(.+)$/u', trim($l), $k)) $h[$k[1]] = trim($k[2]);
+    return [$h, trim($m[2])];
+}
+
+/** md5 do texto de cada matéria como veio na carga inicial: igual a ele = ninguém mexeu no painel. */
+function md5_da_semente(): array {
+    static $r = null;
+    if ($r === null) {
+        $r = [];
+        foreach (json_decode((string)file_get_contents(__DIR__ . '/semente.json'), true)['artigos'] ?? [] as $a) $r[$a['slug']] = md5((string)$a['html']);
+    }
+    return $r;
+}
+
+/**
+ * Matérias de exemplo reescritas (app/reescritas/SLUG.html). Cada slug é tratado uma vez só (config 'reescrita:SLUG'):
+ * troca o texto apenas se a matéria ainda for o exemplo intacto; o que foi editado no painel fica como está, e uma edição
+ * futura nunca é desfeita. A versão antiga vai para o histórico da matéria.
+ */
+function importar_reescritas($pdo): void {
+    $arqs = glob(__DIR__ . '/reescritas/*.html') ?: [];
+    if (!$arqs) return;
+    $feitos = array_flip(array_column($pdo->query("select k from config where k like 'reescrita:%'")->fetchAll(), 'k'));
+    $arqs = array_filter($arqs, fn($f) => !isset($feitos['reescrita:' . basename($f, '.html')]));
+    if (!$arqs) return;
+    $sel = $pdo->prepare('select * from artigos where slug = ?');
+    $feito = $pdo->prepare('select 1 from config where k = ?');
+    $marca = $pdo->prepare('insert into config (k, v) values (?, ?)');
+    $guarda = $pdo->prepare('insert into revisoes (artigo_id, quando, por, tipo, dados) values (?, ?, ?, ?, ?)');
+    $pdo->beginTransaction();
+    try {
+        $aut = $pdo->query("select id from autores where slug = 'redacao-sindicolab'")->fetch()['id'] ?? null;
+        $agora = date('c');
+        foreach ($arqs as $f) {
+            $slug = basename($f, '.html');
+            $feito->execute(['reescrita:' . $slug]);
+            if ($feito->fetch()) continue; // outra visita fez enquanto esta esperava o banco
+            $sel->execute([$slug]);
+            $a = $sel->fetch();
+            $peca = ler_peca($f);
+            // sem a matéria, ou arquivo incompleto: tenta de novo numa próxima visita
+            if (!$a || !$peca || empty($peca[0]['titulo']) || $peca[1] === '') continue;
+            [$h, $corpo] = $peca;
+            $intacta = $a['origem'] === 'exemplo' && md5((string)$a['html']) === (md5_da_semente()[$slug] ?? '');
+            if ($intacta) {
+                $antes = array_intersect_key($a, array_flip(['titulo', 'resumo', 'html', 'slug', 'capa', 'capa_alt', 'categoria_id', 'autor_id', 'estado', 'publicado_em', 'seo_titulo', 'seo_desc', 'frase', 'sinonimos', 'destaque']));
+                $guarda->execute([$a['id'], $agora, 'Site (reescrita)', 'salvou', json_encode($antes, JSON_UNESCAPED_UNICODE)]);
+                $pdo->prepare("update artigos set titulo = ?, resumo = ?, html = ?, frase = ?, seo_titulo = ?, seo_desc = ?, capa_alt = ?, autor_id = ?, origem = 'site',
+                    atualizado_em = ?, seo_nota = null, leitura_nota = null, views_importadas = 0 where id = ?")
+                    ->execute([$h['titulo'], $h['resumo'] ?? $a['resumo'], $corpo, $h['frase'] ?? '', $h['seo_titulo'] ?? null, $h['seo_desc'] ?? null,
+                        $h['capa_alt'] ?? $a['capa_alt'], $aut ?? $a['autor_id'], $agora, $a['id']]);
+            }
+            $marca->execute(['reescrita:' . $slug, ($intacta ? 'aplicada ' : 'mantida a do painel ') . $agora]);
+        }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        error_log('[portal] reescritas: ' . $e->getMessage());
+    }
+}
+
+/** Dois exemplos citam dados inventados: saem do ar (viram rascunho) se ainda forem o texto original. Roda uma vez. */
+function recolher_exemplos($pdo): void {
+    if ($pdo->query("select 1 from config where k = 'recolher_exemplos_1'")->fetch()) return;
+    $pdo->beginTransaction();
+    try {
+        $sel = $pdo->prepare("select id, html from artigos where slug = ? and origem = 'exemplo'");
+        $upd = $pdo->prepare("update artigos set estado = 'rascunho', destaque = 0, atualizado_em = ? where id = ?");
+        foreach (['novo-perfil-sindico-2026', 'inadimplencia-recua-terceiro-mes'] as $slug) {
+            $sel->execute([$slug]);
+            if (($a = $sel->fetch()) && md5((string)$a['html']) === (md5_da_semente()[$slug] ?? '')) $upd->execute([date('c'), $a['id']]);
+        }
+        $pdo->prepare("insert or ignore into config (k, v) values ('recolher_exemplos_1', ?)")->execute([date('c')]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        error_log('[portal] recolher: ' . $e->getMessage());
     }
 }
 
@@ -309,7 +421,7 @@ function limpar_html_simples(string $html): string {
     $html = preg_replace('#\s(on\w+|style|class|id)\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)#i', '', $html);
     $html = preg_replace('#(href|src)\s*=\s*(["\'])\s*javascript:[^"\']*\2#i', '$1="#"', $html);
     $html = preg_replace('#<img\b#i', '<img loading="lazy" decoding="async"', $html);
-    return preg_replace('#<a\s+href="(https?://(?!sindicolab\.com\.br)[^"]+)"#i', '<a target="_blank" rel="noopener" href="$1"', $html);
+    return preg_replace('#<a\s+href="(https?://(?!(?:www\.)?sindicolab\.com)[^"]+)"#i', '<a target="_blank" rel="noopener" href="$1"', $html);
 }
 
 function nao_encontrado(): never {

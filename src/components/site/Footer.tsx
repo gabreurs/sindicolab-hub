@@ -143,8 +143,11 @@ export function Footer() {
         <div className="footer-legal border-t border-background/10 flex flex-col md:flex-row items-start md:items-center justify-between text-xs text-background/55">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <span>© {new Date().getFullYear()} SíndicoLab. Todos os direitos reservados.</span>
-            <a href="/politica-de-privacidade" className="hover:text-background transition">Privacidade</a>
-            <a href="/termos" className="hover:text-background transition">Termos</a>
+            <a href="/politica-de-privacidade" className="hover:text-background transition">Política de privacidade</a>
+            <a href="/termos" className="hover:text-background transition">Termos de uso</a>
+            <a href="/politica-editorial" className="hover:text-background transition">Política editorial</a>
+            <a href="/contato" className="hover:text-background transition">Contato</a>
+            <button type="button" onClick={() => window.slCookies?.()} className="hover:text-background transition">Preferências de cookies</button>
             <button
               type="button"
               onClick={() => {

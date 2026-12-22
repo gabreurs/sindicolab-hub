@@ -20,7 +20,7 @@ export const Route = createFileRoute("/")({
           "@type": "Organization",
           name: "SíndicoLab",
           url: "https://sindicolab.com",
-          logo: "https://sindicolab.com/logo.png",
+          logo: "https://sindicolab.com/brand/logo-sindicolab-ink.svg",
           sameAs: ["https://quero1sindico.com", "https://downloads.sindicolab.com"],
         },
         {
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/")({
           url: "https://sindicolab.com",
           potentialAction: {
             "@type": "SearchAction",
-            target: "https://sindicolab.com/?s={search_term_string}",
+            target: "https://sindicolab.com/portal/busca?q={search_term_string}",
             "query-input": "required name=search_term_string",
           },
         },

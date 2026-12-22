@@ -51,7 +51,7 @@
   function syncCanon() {
     var p = location.pathname.replace(/\/+$/, '') || '/';
     if (isPortal(p)) return;
-    var href = 'https://sindicolab.com.br' + p;
+    var href = 'https://sindicolab.com' + p;
     var l = document.querySelector('link[rel="canonical"]'); if (l) l.setAttribute('href', href);
     var o = document.querySelector('meta[property="og:url"]'); if (o) o.setAttribute('content', href);
   }

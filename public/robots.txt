@@ -1,9 +1,10 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /portal/painel
 Disallow: /empresa
 Disallow: /academy/login
 Disallow: /academy/demo
 
-Sitemap: https://sindicolab.com.br/sitemap.xml
-Sitemap: https://sindicolab.com.br/portal/sitemap.xml
+Sitemap: https://sindicolab.com/sitemap.xml
+Sitemap: https://sindicolab.com/portal/sitemap.xml

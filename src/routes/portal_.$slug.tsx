@@ -1,2 +1,8 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
-export const Route=createFileRoute("/portal_/$slug")({beforeLoad:({params})=>{throw redirect({href:`/portal/noticia/${params.slug}`,statusCode:301});}});
+import { createFileRoute } from "@tanstack/react-router";
+import { irParaPortal } from "@/lib/irParaPortal";
+
+// Endereço do portal: quem responde é o PHP (ver lib/irParaPortal).
+export const Route = createFileRoute("/portal_/$slug")({
+  beforeLoad: ({ params }) => irParaPortal(`/portal/noticia/${params.slug}`),
+  component: () => null,
+});

@@ -1,7 +1,7 @@
 <?php
 // Autores com matéria publicada.
 $lista = autores_com_materia();
-cabecalho(['titulo' => 'Autores | Portal SíndicoLab', 'desc' => 'Quem escreve no Portal SíndicoLab.', 'canon' => '/portal/autores', 'nav' => 'autores', 'corpo' => 'p-lista', 'ld' => [ld_org()]]);
+cabecalho(['titulo' => 'Autores | Portal SíndicoLab', 'desc' => 'Quem escreve no Portal SíndicoLab.', 'canon' => '/portal/autores', 'nav' => 'autores', 'corpo' => 'p-lista', 'noindex' => !$lista, 'ld' => [ld_org()]]);
 ?>
 <header class="lh"><div class="wrap"><div class="lh__in"><h1>Autores</h1><span class="lh__sub">Quem escreve no portal</span></div></div></header>
 <div class="wrap autores">

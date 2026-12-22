@@ -121,7 +121,7 @@ function ThemeToggle({ full = false }: { full?: boolean }) {
   ];
   return (
     <div
-      className={`${full ? "flex w-full" : "flex"} shrink-0 items-center gap-0.5 rounded-lg p-0.5`}
+      className={`${full ? "flex w-full" : "ax-tema flex"} shrink-0 items-center gap-0.5 rounded-lg p-0.5`}
       style={{ background: "var(--ax-veil)" }}
       role="group"
       aria-label="Tema da interface"

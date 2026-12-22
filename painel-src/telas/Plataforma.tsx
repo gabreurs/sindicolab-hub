@@ -10,9 +10,10 @@ const eventos: Aba = { col: 'eventos', n: 'Eventos', titulo: 'evento', desc: 'Ap
     { k: 'external_url', n: 'Link do evento', t: 'url' }, { k: 'sympla_url', n: 'Link do Sympla', t: 'url' }, ST, { k: 'is_featured', n: 'Destaque na página', t: 'check' }] };
 
 const materiais: Aba = { col: 'materiais', n: 'Materiais', titulo: 'material', desc: 'Aparecem em /materiais no site, para baixar. Envie o PDF aqui mesmo.',
-  colunas: ['title', 'type', 'published_at', 'status'], novo: { status: 'draft', cta_label: 'Baixar material', is_featured: false },
+  colunas: ['title', 'type', 'category', 'status'], novo: { status: 'draft', cta_label: 'Baixar grátis', is_featured: false, format: 'PDF' },
   campos: [{ k: 'title', n: 'Título' }, { k: 'slug', n: 'Endereço', dica: 'Fica em branco para gerar pelo título.' }, { k: 'description', n: 'Descrição', t: 'area' },
-    { k: 'category', n: 'Categoria' }, { k: 'type', n: 'Tipo', dica: 'ex.: Guia, Planilha, Modelo' }, { k: 'cover_url', n: 'Capa', t: 'imagem' }, { k: 'file_url', n: 'Arquivo', t: 'pdf' },
+    { k: 'category', n: 'Categoria', dica: 'ex.: Assembleias, Finanças, Manutenção' }, { k: 'type', n: 'Tipo', t: 'select', op: [['Checklist', 'Checklist'], ['Modelo', 'Modelo'], ['Guia', 'Guia'], ['Planilha', 'Planilha'], ['E-book', 'E-book']] }, { k: 'cover_url', n: 'Capa (1600 × 1000 px)', t: 'imagem' }, { k: 'file_url', n: 'Arquivo', t: 'pdf' },
+    { k: 'highlights', n: 'O que tem dentro (um item por linha)', t: 'area' }, { k: 'pages', n: 'Páginas', t: 'numero' }, { k: 'sort_order', n: 'Ordem na lista', t: 'numero' },
     { k: 'cta_label', n: 'Texto do botão' }, { k: 'published_at', n: 'Publicado em', t: 'datahora' }, ST, { k: 'is_featured', n: 'Destaque', t: 'check' }] };
 
 const cursos: Aba = { col: 'cursos', n: 'Cursos', titulo: 'curso', desc: 'Catálogo da Academy. Exclusivo = só a organização dona vê; global = todas as Academies que liberarem.',

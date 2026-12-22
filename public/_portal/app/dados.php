@@ -84,6 +84,23 @@ function relacionadas(array $a, int $n = 4): array {
     return array_merge($mesma, $mais);
 }
 
+/**
+ * Link no corpo do texto para matéria ou resposta que ainda não está no ar (agendada, rascunho) vira só o texto.
+ * Endereço antigo com desvio continua valendo. Uma consulta só por página.
+ */
+function sem_links_futuros(string $html): string {
+    $re = '~<a\b[^>]*?\shref=(["\'])(?:https?://(?:www\.)?sindicolab\.com(?:\.br)?)?/portal/(?:respostas|noticia)/([^"\'/?#]+)/?(?:[?#][^"\']*)?\1[^>]*>(.*?)</a>~is';
+    if (!preg_match_all($re, $html, $m)) return $html;
+    $slugs = array_values(array_unique(array_map('rawurldecode', $m[2])));
+    $marcas = implode(',', array_fill(0, count($slugs), '?'));
+    $ok = array_flip(array_column(q("select a.slug s from artigos a where " . PUB . " and a.slug in ($marcas) union select de from desvios where de in ($marcas)",
+        [agora_iso(), ...$slugs, ...array_map(fn($s) => '/portal/noticia/' . $s, $slugs)]), 's'));
+    return preg_replace_callback($re, function ($x) use ($ok) {
+        $s = rawurldecode($x[2]);
+        return isset($ok[$s]) || isset($ok['/portal/noticia/' . $s]) ? $x[0] : $x[3];
+    }, $html) ?? $html;
+}
+
 function contar_leitura(int $id): void {
     run('insert into leituras (dia, artigo_id, n) values (?, ?, 1) on conflict(dia, artigo_id) do update set n = n + 1', [hoje(), $id]);
 }

@@ -313,7 +313,7 @@ a.kick:hover{opacity:.8}
 /* ---------- patrocinadores ---------- */
 .apoio{padding:6px 0}
 .apoio__in{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;padding:20px 24px}
-.apoio__l{display:flex;flex-wrap:wrap;align-items:center;gap:18px 38px;flex:1}
+.apoio__l{display:flex;flex-wrap:wrap;align-items:center;gap:18px 38px;flex:1 1 260px}
 .apoio__i img{height:32px;width:auto;max-width:130px;object-fit:contain;filter:grayscale(1);opacity:.6;transition:filter .3s,opacity .3s}
 .apoio__i:hover img{filter:none;opacity:1}
 .apoio__cta{margin-left:auto;height:40px}
@@ -602,3 +602,8 @@ a.kick:hover{opacity:.8}
 .cta-ac b{display:block;font-size:17px;letter-spacing:-.01em}
 .cta-ac small{display:block;margin-top:3px;font-size:14px;line-height:1.45;color:rgba(255,255,255,.72)}
 .cta-ac .ic{color:var(--ciano)}
+/* links institucionais do rodapé e botão que reabre o aviso de cookies */
+.ft__legal{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:40px;padding-top:18px;padding-bottom:4px;font-size:13px;border-top:1px solid rgba(255,255,255,.08)}
+.ft__legal+.ft__base{margin-top:0;border-top:0;padding-top:14px}
+.ft__legal a,.ft__legal button{font:inherit;color:inherit;background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:none}
+.ft__legal a:hover,.ft__legal button:hover{text-decoration:underline}

@@ -22,6 +22,6 @@ export const EXTERNAL_LINKS = {
   STUDIO_MARQO: "https://studiomarqo.com.br",
 } as const;
 
-export function whatsappRafaelUrl(message = EXTERNAL_LINKS.WHATSAPP_RAFAEL_MESSAGE) {
+export function whatsappRafaelUrl(message: string = EXTERNAL_LINKS.WHATSAPP_RAFAEL_MESSAGE) {
   return `https://wa.me/${EXTERNAL_LINKS.WHATSAPP_RAFAEL_NUMBER}?text=${encodeURIComponent(message)}`;
 }

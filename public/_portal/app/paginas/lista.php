@@ -4,7 +4,7 @@
 $canon = $pag > 1 ? $L['base'] . '/pagina/' . $pag : $L['base'];
 cabecalho([
     'titulo' => $L['titulo'] . ($pag > 1 ? ' (página ' . $pag . ')' : '') . ' | Portal SíndicoLab', 'desc' => $L['desc'], 'canon' => $canon,
-    'nav' => $L['nav'], 'corpo' => 'p-lista', 'busca' => $L['busca'] ?? '', 'noindex' => $L['noindex'] ?? false, 'temas' => $L['temas'] ?? [], 'ld' => [ld_org()],
+    'nav' => $L['nav'], 'corpo' => 'p-lista', 'busca' => $L['busca'] ?? '', 'noindex' => ($L['noindex'] ?? false) || !$lista, 'temas' => $L['temas'] ?? [], 'ld' => [ld_org()],
 ]);
 $busca = isset($L['busca']);
 $primeira = $pag === 1 && !$busca ? array_shift($lista) : null;

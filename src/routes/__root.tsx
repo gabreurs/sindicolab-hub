@@ -14,7 +14,32 @@ import { WhatsAppDock } from "@/components/site/WhatsAppDock";
 import { GlobalSearch } from "@/components/site/GlobalSearch";
 import { clearTenantOverride, isPlatformHost } from "@/lib/tenant/TenantProvider";
 
+/** Tags padrão do index.html (descrição, og:*, canonical), guardadas para voltar quando a página não traz as suas. */
+const padroes = new Map<string, Element>();
+
+// Endereços do site antigo (WordPress) que ainda aparecem no Google e em links de fora.
+const LEGADO: [RegExp, string][] = [
+  [/^\/category\/.*/, "/portal/"],
+  [/^\/termos-de-uso\/?$/, "/termos"],
+  [/^\/politica-de-privacidade\/$/, "/politica-de-privacidade"],
+  [/^\/(downloads|materiais-gratuitos)\/?$/, "/materiais"],
+  [/^\/curso-para-sindico-profissional\/?$/, "/cursos"],
+  [/^\/cursos\/professores-sindicol(\/.*)?$/, "/quem-somos"],
+];
+
 function NotFoundComponent() {
+  useEffect(() => {
+    const p = location.pathname;
+    const destino = LEGADO.find(([r]) => r.test(p))?.[1];
+    if (destino) { location.replace(destino); return; }
+    // página que não existe: o Google não deve indexar
+    const m = document.createElement("meta");
+    m.setAttribute("name", "robots"); m.setAttribute("content", "noindex"); m.setAttribute("data-404", "");
+    document.head.querySelector('meta[name="robots"]:not([data-404])')?.remove();
+    document.head.appendChild(m);
+    document.title = "Página não encontrada | SíndicoLab";
+    return () => m.remove();
+  }, []);
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -126,11 +151,18 @@ function RootComponent() {
       });
     }
 
-    // Remove tags injetadas anteriormente
+    // Remove tags injetadas anteriormente e devolve as padrão do index.html
     document.head.querySelectorAll("[data-rh]").forEach((n) => n.remove());
+    const chave = (el: Element) =>
+      el.tagName === "LINK" ? (el.getAttribute("rel") === "canonical" ? "canonical" : "") : el.getAttribute("name") ? `n:${el.getAttribute("name")}` : el.getAttribute("property") ? `p:${el.getAttribute("property")}` : "";
+    if (!padroes.size) document.head.querySelectorAll("meta[name], meta[property], link[rel=canonical]").forEach((el) => { const k = chave(el); if (k) padroes.set(k, el); });
+    padroes.forEach((el) => { if (!el.isConnected) document.head.appendChild(el); });
 
     if (title) document.title = title;
     collected.forEach(({ el }) => {
+      // a tag da página substitui a padrão de mesmo nome (descrição, og:*, canonical...)
+      const k = chave(el);
+      if (k && padroes.has(k)) padroes.get(k)!.remove();
       el.setAttribute("data-rh", "");
       document.head.appendChild(el);
     });

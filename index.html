@@ -7,7 +7,12 @@
     </script>
     <meta charset="UTF-8" />
     <!-- Portal novo (public/portal-app): transições e ponte para /portal; também corrige o canonical por página -->
-    <script src="/portal-app/nav.js?v=20261201a"></script>
+    <script src="/portal-app/nav.js?v=20261222a"></script>
+    <!-- Aviso de cookies, consentimento do Google e Tag Manager (o ID do GTM vai dentro do arquivo). Subir o ?v= quando ele mudar. -->
+    <script src="/portal-app/medicao.js?v=20261222a"></script>
+    <!-- Verificação do Google entra aqui (a home é o endereço que o Google confere):
+         <meta name="google-site-verification" content="TOKEN_DO_SEARCH_CONSOLE" />
+         <meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX" /> -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0b1020" />
     <meta name="color-scheme" content="light dark" />
@@ -30,12 +35,12 @@
     />
     <meta name="author" content="SíndicoLab" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <link rel="canonical" href="https://sindicolab.com.br/" />
+    <link rel="canonical" href="https://sindicolab.com/" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="SíndicoLab" />
     <meta property="og:locale" content="pt_BR" />
-    <meta property="og:url" content="https://sindicolab.com.br/" />
+    <meta property="og:url" content="https://sindicolab.com/" />
     <meta property="og:title" content="SíndicoLab — Ecossistema condominial" />
     <meta
       property="og:description"
@@ -58,24 +63,24 @@
         "@graph": [
           {
             "@type": "Organization",
-            "@id": "https://sindicolab.com.br/#organization",
+            "@id": "https://sindicolab.com/#organization",
             "name": "SíndicoLab",
-            "url": "https://sindicolab.com.br/",
-            "logo": "https://sindicolab.com.br/brand/logo-sindicolab-ink.svg",
+            "url": "https://sindicolab.com/",
+            "logo": "https://sindicolab.com/brand/logo-sindicolab-ink.svg",
             "description": "Ecossistema brasileiro de gestão condominial: portal editorial, cursos e materiais para síndicos.",
             "areaServed": "BR",
             "knowsLanguage": "pt-BR"
           },
           {
             "@type": "WebSite",
-            "@id": "https://sindicolab.com.br/#website",
-            "url": "https://sindicolab.com.br/",
+            "@id": "https://sindicolab.com/#website",
+            "url": "https://sindicolab.com/",
             "name": "SíndicoLab",
             "inLanguage": "pt-BR",
-            "publisher": { "@id": "https://sindicolab.com.br/#organization" },
+            "publisher": { "@id": "https://sindicolab.com/#organization" },
             "potentialAction": {
               "@type": "SearchAction",
-              "target": "https://sindicolab.com.br/portal?q={search_term_string}",
+              "target": "https://sindicolab.com/portal/busca?q={search_term_string}",
               "query-input": "required name=search_term_string"
             }
           }

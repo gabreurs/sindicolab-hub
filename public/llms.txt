@@ -1,21 +1,45 @@
 # SíndicoLab
 
-> SíndicoLab é uma plataforma de conteúdo e educação para o mercado condominial: Portal de notícias e análises, Academy com cursos para síndicos e administradoras, materiais para download e eventos.
+> SíndicoLab é uma plataforma de conteúdo e educação para o mercado condominial: portal de notícias e análises, respostas a dúvidas de condomínio com a base legal, materiais gratuitos para download, cursos para síndicos e equipes na Academy e eventos.
 
 Informações principais:
 
-- Site oficial: https://sindicolab.com.br/
+- Site oficial: https://sindicolab.com/
+- Idioma: português do Brasil
 
-## Páginas principais
+## Portal
 
-- [Portal](https://sindicolab.com.br/portal): notícias, análises e conteúdos do mercado condominial
-- [Colunistas](https://sindicolab.com.br/portal/colunistas): autores do Portal
-- [Academy](https://sindicolab.com.br/academy): cursos para síndicos e gestão condominial
-- [Catálogo de cursos](https://sindicolab.com.br/academy/catalogo)
-- [Materiais](https://sindicolab.com.br/materiais): materiais para download
-- [Eventos](https://sindicolab.com.br/eventos)
-- [Quem somos](https://sindicolab.com.br/quem-somos)
+- [Portal](https://sindicolab.com/portal/): notícias, análises e conteúdos do mercado condominial
+- [Últimas notícias](https://sindicolab.com/portal/ultimas)
+- [Respostas do síndico](https://sindicolab.com/portal/respostas): dúvidas de condomínio respondidas com o artigo de lei
+- [Autores](https://sindicolab.com/portal/autores): quem escreve no portal
+- [Feed RSS](https://sindicolab.com/portal/feed.xml)
+
+## Materiais gratuitos
+
+- [Todos os materiais](https://sindicolab.com/materiais): modelos, checklists e guias em PDF
+- [Checklist de convocação de assembleia](https://sindicolab.com/materiais/checklist-convocacao-de-assembleia)
+- [Modelo de edital de convocação de assembleia](https://sindicolab.com/materiais/modelo-edital-de-convocacao)
+- [Checklist de reforma em apartamento (NBR 16280)](https://sindicolab.com/materiais/checklist-reforma-em-apartamento)
+- [Modelo de notificação por infração ao regimento](https://sindicolab.com/materiais/modelo-notificacao-de-infracao)
+- [Guia da régua de cobrança do condomínio](https://sindicolab.com/materiais/guia-regua-de-cobranca)
+- [Checklist de prestação de contas anual](https://sindicolab.com/materiais/checklist-prestacao-de-contas)
+
+## Academy
+
+- [Academy](https://sindicolab.com/academy): cursos para síndicos e gestão condominial
+- [Catálogo de cursos](https://sindicolab.com/academy/catalogo)
+
+## Institucional
+
+- [Quem somos](https://sindicolab.com/quem-somos)
+- [Eventos](https://sindicolab.com/eventos)
+- [Contato](https://sindicolab.com/contato)
+- [Política editorial](https://sindicolab.com/politica-editorial)
+- [Política de privacidade](https://sindicolab.com/politica-de-privacidade)
+- [Termos de uso](https://sindicolab.com/termos)
 
 ## Opcional
 
-- [Mapa do site](https://sindicolab.com.br/sitemap.xml)
+- [Mapa do site](https://sindicolab.com/sitemap.xml)
+- [Mapa do portal](https://sindicolab.com/portal/sitemap.xml)

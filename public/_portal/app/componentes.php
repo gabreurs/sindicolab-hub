@@ -57,6 +57,12 @@ function topico(array $a): string {
     return '<li class="top" style="--c:' . cor_cat($a) . '"><a href="' . url_materia($a) . '">' . e($a['titulo']) . '</a></li>';
 }
 
+/** Aviso de cookies e tags do Google (o mesmo arquivo do site em React). */
+function v_medicao(): string {
+    $f = dirname(__DIR__, 2) . '/portal-app/medicao.js';
+    return '/portal-app/medicao.js?v=' . (is_file($f) ? substr(md5_file($f), 0, 8) : '0');
+}
+
 function cabecalho(array $o): void {
     $titulo = $o['titulo'] ?? NOME;
     $desc = $o['desc'] ?? 'Notícias, análises e bastidores do mercado condominial para síndicos, administradoras e moradores.';
@@ -76,6 +82,10 @@ function cabecalho(array $o): void {
 <meta name="description" content="<?= e($desc) ?>">
 <link rel="canonical" href="<?= e($canon) ?>">
 <?php if (!empty($o['noindex'])): ?><meta name="robots" content="noindex, follow"><?php else: ?><meta name="robots" content="index, follow, max-image-preview:large"><?php endif ?>
+<?php if ($c = config('adsense_client')): ?><meta name="google-adsense-account" content="<?= e($c) ?>">
+<?php endif ?>
+<?php if ($c = config('gsc_token')): ?><meta name="google-site-verification" content="<?= e($c) ?>">
+<?php endif ?>
 <meta name="theme-color" content="#ffffff">
 <meta property="og:site_name" content="SíndicoLab">
 <meta property="og:locale" content="pt_BR">
@@ -98,6 +108,7 @@ function cabecalho(array $o): void {
 <?php foreach ($o['ld'] ?? [] as $ld): ?><script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <?php endforeach ?>
 <script>document.documentElement.classList.add('js')</script>
+<script src="<?= v_medicao() ?>"></script>
 <script src="<?= v('portal.js') ?>" defer></script>
 </head>
 <body class="<?= e($o['corpo'] ?? '') ?>">
@@ -164,6 +175,7 @@ function rodape(): void {
     <nav class="ft__col" aria-label="Portal"><b>Portal</b><a href="/portal/ultimas">Últimas notícias</a><?php if ($tem_resp): ?><a href="/portal/respostas">Respostas do síndico</a><?php endif ?><a href="/portal/autores">Autores</a><a href="/portal/feed.xml">Feed RSS</a><a href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie</a><a href="<?= e(wa('Olá, Rafael! Vim pelo Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Fale com a redação</a></nav>
     <nav class="ft__col" aria-label="SíndicoLab"><b>SíndicoLab</b><a href="/">Início do site</a><a href="/academy">Academy</a><a href="/materiais">Materiais</a><a href="/eventos">Eventos</a><a href="/quem-somos">Quem somos</a></nav>
   </div>
+  <nav class="wrap ft__legal" aria-label="Institucional"><a href="/politica-de-privacidade">Política de privacidade</a><a href="/termos">Termos de uso</a><a href="/politica-editorial">Política editorial</a><a href="/contato">Contato</a><button type="button" onclick="window.slCookies &amp;&amp; window.slCookies()">Preferências de cookies</button></nav>
   <div class="wrap ft__base"><span>© <?= date('Y') ?> SíndicoLab. Todos os direitos reservados.</span><span>Feito por <a href="https://studiomarqo.com.br" target="_blank" rel="noopener">Studio Marqo</a></span></div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

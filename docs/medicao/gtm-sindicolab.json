@@ -1,0 +1,313 @@
+{
+ "exportFormatVersion": 2,
+ "exportTime": "2026-12-22 12:30:00",
+ "containerVersion": {
+  "accountId": "6404640485",
+  "containerId": "329073754",
+  "containerVersionId": "0",
+  "container": {
+   "accountId": "6404640485",
+   "containerId": "329073754",
+   "name": "sindicolab.com",
+   "publicId": "GTM-NTVMM7D5",
+   "usageContext": [
+    "WEB"
+   ]
+  },
+  "tag": [
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "tagId": "1",
+    "name": "Google | Tag GA4",
+    "type": "googtag",
+    "parameter": [
+     {
+      "type": "TEMPLATE",
+      "key": "tagId",
+      "value": "{{GA4 | ID de métricas}}"
+     }
+    ],
+    "firingTriggerId": [
+     "2147479573"
+    ],
+    "tagFiringOption": "ONCE_PER_EVENT",
+    "monitoringMetadata": {
+     "type": "MAP"
+    },
+    "consentSettings": {
+     "consentStatus": "NOT_SET"
+    }
+   },
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "tagId": "20",
+    "name": "GA4 | WhatsApp | clique",
+    "type": "gaawe",
+    "parameter": [
+     {
+      "type": "BOOLEAN",
+      "key": "sendEcommerceData",
+      "value": "false"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "eventName",
+      "value": "whatsapp_clique"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "measurementIdOverride",
+      "value": "{{GA4 | ID de métricas}}"
+     }
+    ],
+    "firingTriggerId": [
+     "10"
+    ],
+    "tagFiringOption": "ONCE_PER_EVENT",
+    "monitoringMetadata": {
+     "type": "MAP"
+    },
+    "consentSettings": {
+     "consentStatus": "NOT_SET"
+    }
+   },
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "tagId": "21",
+    "name": "GA4 | Newsletter | clique",
+    "type": "gaawe",
+    "parameter": [
+     {
+      "type": "BOOLEAN",
+      "key": "sendEcommerceData",
+      "value": "false"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "eventName",
+      "value": "newsletter_clique"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "measurementIdOverride",
+      "value": "{{GA4 | ID de métricas}}"
+     }
+    ],
+    "firingTriggerId": [
+     "11"
+    ],
+    "tagFiringOption": "ONCE_PER_EVENT",
+    "monitoringMetadata": {
+     "type": "MAP"
+    },
+    "consentSettings": {
+     "consentStatus": "NOT_SET"
+    }
+   },
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "tagId": "22",
+    "name": "GA4 | Material | baixado",
+    "type": "gaawe",
+    "parameter": [
+     {
+      "type": "BOOLEAN",
+      "key": "sendEcommerceData",
+      "value": "false"
+     },
+     {
+      "type": "LIST",
+      "key": "eventSettingsTable",
+      "list": [
+       {
+        "type": "MAP",
+        "map": [
+         {
+          "type": "TEMPLATE",
+          "key": "parameter",
+          "value": "arquivo"
+         },
+         {
+          "type": "TEMPLATE",
+          "key": "parameterValue",
+          "value": "{{DL | arquivo}}"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "eventName",
+      "value": "material_baixado"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "measurementIdOverride",
+      "value": "{{GA4 | ID de métricas}}"
+     }
+    ],
+    "firingTriggerId": [
+     "12"
+    ],
+    "tagFiringOption": "ONCE_PER_EVENT",
+    "monitoringMetadata": {
+     "type": "MAP"
+    },
+    "consentSettings": {
+     "consentStatus": "NOT_SET"
+    }
+   }
+  ],
+  "trigger": [
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "triggerId": "10",
+    "name": "Evento | whatsapp_clique",
+    "type": "CUSTOM_EVENT",
+    "customEventFilter": [
+     {
+      "type": "EQUALS",
+      "parameter": [
+       {
+        "type": "TEMPLATE",
+        "key": "arg0",
+        "value": "{{_event}}"
+       },
+       {
+        "type": "TEMPLATE",
+        "key": "arg1",
+        "value": "whatsapp_clique"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "triggerId": "11",
+    "name": "Evento | newsletter_clique",
+    "type": "CUSTOM_EVENT",
+    "customEventFilter": [
+     {
+      "type": "EQUALS",
+      "parameter": [
+       {
+        "type": "TEMPLATE",
+        "key": "arg0",
+        "value": "{{_event}}"
+       },
+       {
+        "type": "TEMPLATE",
+        "key": "arg1",
+        "value": "newsletter_clique"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "triggerId": "12",
+    "name": "Evento | material_baixado",
+    "type": "CUSTOM_EVENT",
+    "customEventFilter": [
+     {
+      "type": "EQUALS",
+      "parameter": [
+       {
+        "type": "TEMPLATE",
+        "key": "arg0",
+        "value": "{{_event}}"
+       },
+       {
+        "type": "TEMPLATE",
+        "key": "arg1",
+        "value": "material_baixado"
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "variable": [
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "variableId": "30",
+    "name": "GA4 | ID de métricas",
+    "type": "c",
+    "parameter": [
+     {
+      "type": "TEMPLATE",
+      "key": "value",
+      "value": "G-FW118MXTN3"
+     }
+    ]
+   },
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "variableId": "31",
+    "name": "DL | arquivo",
+    "type": "v",
+    "parameter": [
+     {
+      "type": "INTEGER",
+      "key": "dataLayerVersion",
+      "value": "2"
+     },
+     {
+      "type": "BOOLEAN",
+      "key": "setDefaultValue",
+      "value": "false"
+     },
+     {
+      "type": "TEMPLATE",
+      "key": "name",
+      "value": "arquivo"
+     }
+    ]
+   }
+  ],
+  "builtInVariable": [
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "type": "PAGE_URL",
+    "name": "Page URL"
+   },
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "type": "PAGE_HOSTNAME",
+    "name": "Page Hostname"
+   },
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "type": "PAGE_PATH",
+    "name": "Page Path"
+   },
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "type": "REFERRER",
+    "name": "Referrer"
+   },
+   {
+    "accountId": "6404640485",
+    "containerId": "329073754",
+    "type": "EVENT",
+    "name": "Event"
+   }
+  ]
+ }
+}

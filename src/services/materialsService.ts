@@ -15,6 +15,12 @@ export type Material = {
   status: MaterialStatus;
   is_featured: boolean;
   published_at: string;
+  /** o que tem dentro, um item por linha */
+  highlights?: string;
+  pages?: number;
+  size_kb?: number;
+  format?: string;
+  sort_order?: number;
 };
 
 export type MaterialInput = Omit<Material, "id"> & { id?: string };
@@ -26,7 +32,7 @@ export const materialsService = {
   async list(): Promise<Material[]> {
     const r = await fetch(API).catch(() => null);
     const rows = (r && r.ok ? await r.json() : []) as Material[];
-    return rows.sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)));
+    return rows.sort((a, b) => Number(!!b.is_featured) - Number(!!a.is_featured) || (Number(a.sort_order) || 999) - (Number(b.sort_order) || 999) || String(b.published_at).localeCompare(String(a.published_at)));
   },
 
   async getBySlug(slug: string): Promise<Material | null> {

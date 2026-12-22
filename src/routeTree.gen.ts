@@ -14,15 +14,19 @@ import { Route as AcademyRouteImport } from './routes/academy'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ArtigosRouteImport } from './routes/artigos'
 import { Route as BlogRouteImport } from './routes/blog'
+import { Route as ContatoRouteImport } from './routes/contato'
 import { Route as CursosRouteImport } from './routes/cursos'
 import { Route as DownloadsRouteImport } from './routes/downloads'
 import { Route as EmpresaRouteImport } from './routes/empresa'
 import { Route as EventosRouteImport } from './routes/eventos'
 import { Route as MateriaisRouteImport } from './routes/materiais'
 import { Route as NoticiasRouteImport } from './routes/noticias'
+import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
+import { Route as PoliticaEditorialRouteImport } from './routes/politica-editorial'
 import { Route as PortalRouteImport } from './routes/portal'
 import { Route as QuemSomosRouteImport } from './routes/quem-somos'
 import { Route as SobreRouteImport } from './routes/sobre'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AcademyIndexRouteImport } from './routes/academy.index'
 import { Route as AcademyCatalogoRouteImport } from './routes/academy.catalogo'
 import { Route as AcademyDefinirSenhaRouteImport } from './routes/academy.definir-senha'
@@ -65,6 +69,11 @@ const BlogRoute = BlogRouteImport.update({
   path: '/blog',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContatoRoute = ContatoRouteImport.update({
+  id: '/contato',
+  path: '/contato',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CursosRoute = CursosRouteImport.update({
   id: '/cursos',
   path: '/cursos',
@@ -95,6 +104,16 @@ const NoticiasRoute = NoticiasRouteImport.update({
   path: '/noticias',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
+  id: '/politica-de-privacidade',
+  path: '/politica-de-privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PoliticaEditorialRoute = PoliticaEditorialRouteImport.update({
+  id: '/politica-editorial',
+  path: '/politica-editorial',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortalRoute = PortalRouteImport.update({
   id: '/portal',
   path: '/portal',
@@ -108,6 +127,11 @@ const QuemSomosRoute = QuemSomosRouteImport.update({
 const SobreRoute = SobreRouteImport.update({
   id: '/sobre',
   path: '/sobre',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AcademyIndexRoute = AcademyIndexRouteImport.update({
@@ -198,15 +222,19 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRoute
   '/artigos': typeof ArtigosRoute
   '/blog': typeof BlogRoute
+  '/contato': typeof ContatoRoute
   '/cursos': typeof CursosRoute
   '/downloads': typeof DownloadsRoute
   '/empresa': typeof EmpresaRoute
   '/eventos': typeof EventosRoute
   '/materiais': typeof MateriaisRoute
   '/noticias': typeof NoticiasRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/politica-editorial': typeof PoliticaEditorialRoute
   '/portal': typeof PortalRouteWithChildren
   '/quem-somos': typeof QuemSomosRoute
   '/sobre': typeof SobreRoute
+  '/termos': typeof TermosRoute
   '/academy/catalogo': typeof AcademyCatalogoRoute
   '/academy/definir-senha': typeof AcademyDefinirSenhaRoute
   '/academy/inicio': typeof AcademyInicioRoute
@@ -229,15 +257,19 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/artigos': typeof ArtigosRoute
   '/blog': typeof BlogRoute
+  '/contato': typeof ContatoRoute
   '/cursos': typeof CursosRoute
   '/downloads': typeof DownloadsRoute
   '/empresa': typeof EmpresaRoute
   '/eventos': typeof EventosRoute
   '/materiais': typeof MateriaisRoute
   '/noticias': typeof NoticiasRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/politica-editorial': typeof PoliticaEditorialRoute
   '/portal': typeof PortalRouteWithChildren
   '/quem-somos': typeof QuemSomosRoute
   '/sobre': typeof SobreRoute
+  '/termos': typeof TermosRoute
   '/academy/catalogo': typeof AcademyCatalogoRoute
   '/academy/definir-senha': typeof AcademyDefinirSenhaRoute
   '/academy/inicio': typeof AcademyInicioRoute
@@ -262,15 +294,19 @@ export interface FileRoutesById {
   '/admin': typeof AdminRoute
   '/artigos': typeof ArtigosRoute
   '/blog': typeof BlogRoute
+  '/contato': typeof ContatoRoute
   '/cursos': typeof CursosRoute
   '/downloads': typeof DownloadsRoute
   '/empresa': typeof EmpresaRoute
   '/eventos': typeof EventosRoute
   '/materiais': typeof MateriaisRoute
   '/noticias': typeof NoticiasRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/politica-editorial': typeof PoliticaEditorialRoute
   '/portal': typeof PortalRouteWithChildren
   '/quem-somos': typeof QuemSomosRoute
   '/sobre': typeof SobreRoute
+  '/termos': typeof TermosRoute
   '/academy/catalogo': typeof AcademyCatalogoRoute
   '/academy/definir-senha': typeof AcademyDefinirSenhaRoute
   '/academy/inicio': typeof AcademyInicioRoute
@@ -296,15 +332,19 @@ export interface FileRouteTypes {
     | '/admin'
     | '/artigos'
     | '/blog'
+    | '/contato'
     | '/cursos'
     | '/downloads'
     | '/empresa'
     | '/eventos'
     | '/materiais'
     | '/noticias'
+    | '/politica-de-privacidade'
+    | '/politica-editorial'
     | '/portal'
     | '/quem-somos'
     | '/sobre'
+    | '/termos'
     | '/academy/catalogo'
     | '/academy/definir-senha'
     | '/academy/inicio'
@@ -327,15 +367,19 @@ export interface FileRouteTypes {
     | '/admin'
     | '/artigos'
     | '/blog'
+    | '/contato'
     | '/cursos'
     | '/downloads'
     | '/empresa'
     | '/eventos'
     | '/materiais'
     | '/noticias'
+    | '/politica-de-privacidade'
+    | '/politica-editorial'
     | '/portal'
     | '/quem-somos'
     | '/sobre'
+    | '/termos'
     | '/academy/catalogo'
     | '/academy/definir-senha'
     | '/academy/inicio'
@@ -359,15 +403,19 @@ export interface FileRouteTypes {
     | '/admin'
     | '/artigos'
     | '/blog'
+    | '/contato'
     | '/cursos'
     | '/downloads'
     | '/empresa'
     | '/eventos'
     | '/materiais'
     | '/noticias'
+    | '/politica-de-privacidade'
+    | '/politica-editorial'
     | '/portal'
     | '/quem-somos'
     | '/sobre'
+    | '/termos'
     | '/academy/catalogo'
     | '/academy/definir-senha'
     | '/academy/inicio'
@@ -392,15 +440,19 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRoute
   ArtigosRoute: typeof ArtigosRoute
   BlogRoute: typeof BlogRoute
+  ContatoRoute: typeof ContatoRoute
   CursosRoute: typeof CursosRoute
   DownloadsRoute: typeof DownloadsRoute
   EmpresaRoute: typeof EmpresaRoute
   EventosRoute: typeof EventosRoute
   MateriaisRoute: typeof MateriaisRoute
   NoticiasRoute: typeof NoticiasRoute
+  PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
+  PoliticaEditorialRoute: typeof PoliticaEditorialRoute
   PortalRoute: typeof PortalRouteWithChildren
   QuemSomosRoute: typeof QuemSomosRoute
   SobreRoute: typeof SobreRoute
+  TermosRoute: typeof TermosRoute
   EventosSlugRoute: typeof EventosSlugRoute
   MateriaisSlugRoute: typeof MateriaisSlugRoute
   PortalSlugRoute: typeof PortalSlugRoute
@@ -441,6 +493,13 @@ declare module '@tanstack/react-router' {
       path: '/blog'
       fullPath: '/blog'
       preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contato': {
+      id: '/contato'
+      path: '/contato'
+      fullPath: '/contato'
+      preLoaderRoute: typeof ContatoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cursos': {
@@ -485,6 +544,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NoticiasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/politica-de-privacidade': {
+      id: '/politica-de-privacidade'
+      path: '/politica-de-privacidade'
+      fullPath: '/politica-de-privacidade'
+      preLoaderRoute: typeof PoliticaDePrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/politica-editorial': {
+      id: '/politica-editorial'
+      path: '/politica-editorial'
+      fullPath: '/politica-editorial'
+      preLoaderRoute: typeof PoliticaEditorialRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portal': {
       id: '/portal'
       path: '/portal'
@@ -504,6 +577,13 @@ declare module '@tanstack/react-router' {
       path: '/sobre'
       fullPath: '/sobre'
       preLoaderRoute: typeof SobreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/academy/': {
@@ -671,15 +751,19 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRoute,
   ArtigosRoute: ArtigosRoute,
   BlogRoute: BlogRoute,
+  ContatoRoute: ContatoRoute,
   CursosRoute: CursosRoute,
   DownloadsRoute: DownloadsRoute,
   EmpresaRoute: EmpresaRoute,
   EventosRoute: EventosRoute,
   MateriaisRoute: MateriaisRoute,
   NoticiasRoute: NoticiasRoute,
+  PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
+  PoliticaEditorialRoute: PoliticaEditorialRoute,
   PortalRoute: PortalRouteWithChildren,
   QuemSomosRoute: QuemSomosRoute,
   SobreRoute: SobreRoute,
+  TermosRoute: TermosRoute,
   EventosSlugRoute: EventosSlugRoute,
   MateriaisSlugRoute: MateriaisSlugRoute,
   PortalSlugRoute: PortalSlugRoute,

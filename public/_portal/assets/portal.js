@@ -62,7 +62,7 @@
   const html = (p, pos) => {
     if (p.k === 'adsense') return `<div class="peca peca--gads" data-i="${p.i}"><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(gads)}" data-ad-slot="${esc(p.s)}" data-ad-format="${pos === 'materia-meio' ? 'fluid' : 'auto'}"${pos === 'materia-meio' ? ' data-ad-layout="in-article"' : ''} data-full-width-responsive="true"></ins></div>`;
     const tag = p.l ? 'a' : 'div';
-    const at = p.l ? ` href="${esc(p.l)}"${/^https?:/.test(p.l) ? ' target="_blank" rel="noopener sponsored"' : ''}` : '';
+    const at = p.l ? ` href="${esc(p.l)}"${/^(https?:)?\/\//i.test(p.l) ? ' target="_blank" rel="sponsored noopener"' : ''}` : '';
     let dentro;
     if (p.k === 'composta') {
       const s = p.s || {};

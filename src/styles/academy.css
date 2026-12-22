@@ -900,7 +900,11 @@
   .catalog-filter-bar { align-items: stretch; }
   .catalog-sort { margin-left: 0; width: 100%; }
   .ax-card-actions { flex-direction: column; }
+  /* no celular os botões empilham: cada um com a sua altura (flex-1 em coluna achatava os dois) */
+  .ax-card-actions .ax-btn { flex: none; width: 100%; }
 }
+/* celular estreito: a escolha de tema sai do topo para o botão Entrar caber */
+@media (max-width: 479px) { .ax-header .ax-tema { display: none; } }
 
 /* rail denso */
 .ax-rail-scroller { display: flex; gap: var(--card-gap); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-block: 2px 6px; }

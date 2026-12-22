@@ -9,6 +9,6 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 <title>Portal SíndicoLab</title><link><?= SITE ?>/portal</link><description>Notícias e análises do mercado condominial.</description><language>pt-BR</language>
 <?php foreach ($l as $a): $link = SITE . '/portal/noticia/' . rawurlencode($a['slug']); ?>
 <item><title><?= e($a['titulo']) ?></title><link><?= e($link) ?></link><guid isPermaLink="true"><?= e($link) ?></guid><pubDate><?= e(dt($a['publicado_em'])?->format(DATE_RSS)) ?></pubDate>
-<?php if ($a['cat']): ?><category><?= e($a['cat']) ?></category><?php endif ?><dc:creator><?= e($a['autor'] ?: 'Redação SíndicoLab') ?></dc:creator><description><?= e($a['resumo']) ?></description><content:encoded><![CDATA[<?= str_replace(']]>', ']]&gt;', limpar_html($a['html'])) ?>]]></content:encoded></item>
+<?php if ($a['cat']): ?><category><?= e($a['cat']) ?></category><?php endif ?><dc:creator><?= e($a['autor'] ?: 'Redação SíndicoLab') ?></dc:creator><description><?= e($a['resumo']) ?></description><content:encoded><![CDATA[<?= str_replace(']]>', ']]&gt;', sem_links_futuros(limpar_html($a['html']))) ?>]]></content:encoded></item>
 <?php endforeach ?>
 </channel></rss>

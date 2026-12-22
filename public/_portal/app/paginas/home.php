@@ -6,7 +6,7 @@
 require_once __DIR__ . '/../cursos.php';
 $todas = recentes(60);
 if (!$todas) {
-    cabecalho(['titulo' => NOME . ': notícias do mercado condominial', 'nav' => 'home']);
+    cabecalho(['titulo' => NOME . ': notícias do mercado condominial', 'nav' => 'home', 'noindex' => true]);
     echo '<div class="wrap vazio"><h1>As notícias estão a caminho</h1><p>Assine a newsletter para receber o resumo da semana.</p><a class="btn btn--azul" href="' . SUBSTACK . '" target="_blank" rel="noopener">Assinar a newsletter</a></div>';
     rodape();
     return;
@@ -142,7 +142,7 @@ cabecalho([
 <?php $ap = apoiadores(); ?>
 <section class="apoio" aria-label="Patrocinadores do portal"><div class="wrap apoio__in caixa">
   <?php if ($ap): ?><span class="rotulo">Patrocinadores do portal</span>
-  <div class="apoio__l"><?php foreach ($ap as $p): ?><<?= $p['link'] ? 'a href="' . e($p['link']) . '" target="_blank" rel="noopener sponsored"' : 'span' ?> class="apoio__i" data-apoio="<?= (int)$p['id'] ?>" title="<?= e($p['nome']) ?>"><img src="<?= e($p['logo']) ?>" alt="<?= e($p['nome']) ?>" loading="lazy"></<?= $p['link'] ? 'a' : 'span' ?>><?php endforeach ?></div><?php endif ?>
+  <div class="apoio__l"><?php foreach ($ap as $p): ?><<?= $p['link'] ? 'a href="' . e($p['link']) . '" target="_blank" rel="sponsored noopener"' : 'span' ?> class="apoio__i" data-apoio="<?= (int)$p['id'] ?>" title="<?= e($p['nome']) ?>"><img src="<?= e($p['logo']) ?>" alt="<?= e($p['nome']) ?>" loading="lazy"></<?= $p['link'] ? 'a' : 'span' ?>><?php endforeach ?></div><?php endif ?>
   <a class="btn btn--claro apoio__cta" href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie no portal<?= ic('seta') ?></a>
 </div></section>
 

@@ -2,7 +2,7 @@
 // Página da matéria. $a vem do roteador. Topo em duas colunas (título e foto lado a lado, tudo na primeira tela),
 // texto com ouvir e tamanho da letra, compartilhar ao lado e coluna com banner e "Agora no portal".
 $temas = $a['cat_slug'] ? [$a['cat_slug']] : []; // campanhas por assunto
-$corpo = limpar_html($a['html']) ?: '<p>' . e($a['resumo']) . '</p>';
+$corpo = sem_links_futuros(limpar_html($a['html'])) ?: '<p>' . e($a['resumo']) . '</p>';
 // banner no meio do texto: depois do 3º parágrafo (ou no fim, se o texto for curto)
 $partes = preg_split('#(?<=</p>)#', $corpo, -1, PREG_SPLIT_NO_EMPTY);
 $np = 0; $com_ad = ''; $pos = false;

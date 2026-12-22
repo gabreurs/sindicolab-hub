@@ -1,5 +1,8 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
-import { PortalListing } from "@/components/portal/PortalPages";
-import { portalService } from "@/services/portalService";
-import { buildSeo } from "@/lib/seo";
-export const Route=createFileRoute("/portal/categoria/$slug")({loader:async({params})=>{const categories=await portalService.categories();const category=categories.find(c=>c.slug===params.slug);if(!category)throw notFound();return{categories,category,posts:await portalService.postsByCategory(params.slug)};},head:({loaderData})=>loaderData?buildSeo({title:`${loaderData.category.name} — Portal SíndicoLab`,description:`Notícias, análises e conteúdos de ${loaderData.category.name.toLowerCase()}.`,path:`/portal/categoria/${loaderData.category.slug}`}):{},component:()=>{const data=Route.useLoaderData();return <PortalListing title={data.category.name} description={`Notícias, análises e conteúdos de ${data.category.name.toLowerCase()}.`} posts={data.posts} categories={data.categories}/>;}});
+import { createFileRoute } from "@tanstack/react-router";
+import { irParaPortal } from "@/lib/irParaPortal";
+
+// Endereço do portal: quem responde é o PHP (ver lib/irParaPortal).
+export const Route = createFileRoute("/portal/categoria/$slug")({
+  beforeLoad: ({ params }) => irParaPortal(`/portal/categoria/${params.slug}`),
+  component: () => null,
+});

@@ -1,14 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { buildSeo } from "@/lib/seo";
-import { PortalHome } from "@/components/portal/PortalHome";
-import { Outlet, useRouterState } from "@tanstack/react-router";
+import { irParaPortal } from "@/lib/irParaPortal";
 
-function PortalRoute() {
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
-  return pathname === "/portal" || pathname === "/portal/" ? <PortalHome /> : <Outlet />;
-}
-
+// Endereço do portal: quem responde é o PHP (ver lib/irParaPortal).
 export const Route = createFileRoute("/portal")({
-  head: () => buildSeo({ title: "Portal SíndicoLab — Notícias do mercado condominial", description: "Notícias, colunistas, eventos e análises para transformar a gestão condominial.", path: "/portal" }),
-  component: PortalRoute,
+  beforeLoad: () => irParaPortal("/portal/"),
+  component: () => null,
 });
