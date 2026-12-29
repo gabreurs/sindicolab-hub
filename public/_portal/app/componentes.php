@@ -231,7 +231,7 @@ function rodape(?array $sug = null): void {
     <nav class="ft__col" aria-label="SíndicoLab"><b>SíndicoLab</b><a href="<?= QUERO1SINDICO ?>" target="_blank" rel="noopener">Quero um síndico</a><a href="<?= QUERO1SINDICO_CADASTRO ?>" target="_blank" rel="noopener">Cadastrar síndico</a><a href="/academy">Academy</a><a href="/materiais">Materiais</a><a href="/eventos">Eventos</a><a href="<?= GRUPO_SINDICOS ?>" target="_blank" rel="noopener">Grupo de síndicos</a><a href="/quem-somos">Quem somos</a></nav>
   </div>
   <nav class="wrap ft__legal" aria-label="Institucional"><a href="/politica-de-privacidade">Política de privacidade</a><a href="/termos">Termos de uso</a><a href="/politica-editorial">Política editorial</a><a href="/contato">Contato</a><button type="button" onclick="window.slCookies &amp;&amp; window.slCookies()">Preferências de cookies</button></nav>
-  <div class="wrap ft__base"><span>© <?= date('Y') ?> SíndicoLab. Todos os direitos reservados.</span><span>Feito por <a href="https://studiomarqo.com.br" target="_blank" rel="noopener">Studio Marqo</a></span></div>
+  <div class="wrap ft__base"><span>© <?= date('Y') ?> SíndicoLab. Todos os direitos reservados.</span><span>Feito com <span role="img" aria-label="amor">❤️</span> por <a href="https://studiomarqo.com.br" target="_blank" rel="noopener">Studio Marqo</a></span></div>
 </footer>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
