@@ -312,11 +312,14 @@ a.kick:hover{opacity:.8}
 
 /* ---------- patrocinadores ---------- */
 .apoio{padding:6px 0}
-.apoio__in{display:flex;flex-wrap:wrap;align-items:center;gap:16px 32px;padding:20px 24px}
-.apoio__l{display:flex;flex-wrap:wrap;align-items:center;gap:18px 38px;flex:1 1 260px}
-.apoio__i img{height:32px;width:auto;max-width:130px;object-fit:contain;filter:grayscale(1);opacity:.6;transition:filter .3s,opacity .3s}
+.apoio__in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 24px;padding:20px 24px 24px}
+.apoio__l{order:1;flex:1 0 100%;display:grid;grid-template-columns:repeat(6,1fr);gap:22px 20px}
+.apoio__i{display:flex;justify-content:center}
+.apoio__i img{width:100%;height:46px;max-width:128px;object-fit:contain;filter:grayscale(1);opacity:.6;transition:filter .3s,opacity .3s}
 .apoio__i:hover img{filter:none;opacity:1}
 .apoio__cta{margin-left:auto;height:40px}
+@media(max-width:900px){.apoio__l{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:720px){.apoio__l{grid-template-columns:repeat(3,1fr);gap:20px 16px}.apoio__i img{height:38px}.apoio__cta{order:2;margin:4px auto 0}}
 
 /* ---------- matéria ---------- */
 .trilha{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--fraco)}

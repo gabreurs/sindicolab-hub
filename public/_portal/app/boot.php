@@ -80,6 +80,23 @@ function ajustes($pdo): void {
     importar_supabase($pdo);
     importar_contas($pdo);
     semear_materiais($pdo);
+    somar_patrocinadores($pdo);
+}
+
+/** Patrocinadores que entraram em 29/12/2026: somam aos que já estavam, uma vez só. Depois são do painel (Parceiros). */
+function somar_patrocinadores($pdo): void {
+    if ($pdo->query("select 1 from config where k = 'patrocinadores_29_12'")->fetch()) return;
+    $novos = ['Condosoluções' => 'condosolucoes', 'Smart Predial' => 'smart-predial', 'NewSun Energy Group' => 'newsun', 'One' => 'one', 'RKB Engenharia' => 'rkb', 'LLZ Garantidora' => 'llz'];
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare("insert into config (k, v) values ('patrocinadores_29_12', ?)")->execute([date('c')]);
+        $ins = $pdo->prepare('insert into apoiadores (nome, logo, ordem) select ?, ?, (select coalesce(max(ordem), 0) + 1 from apoiadores) where not exists (select 1 from apoiadores where nome = ?)');
+        foreach ($novos as $nome => $arq) $ins->execute([$nome, "/_portal/marcas/$arq.webp", $nome]);
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        error_log('[portal] patrocinadores: ' . $e->getMessage());
+    }
 }
 
 /**
