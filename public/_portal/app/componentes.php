@@ -118,7 +118,7 @@ function cabecalho(array $o): void {
 
 <header class="hd"><div class="wrap hd__in">
   <button class="hd__btn hd__menu" type="button" aria-label="Abrir menu" aria-controls="gaveta" aria-expanded="false" data-abrir><?= ic('menu') ?></button>
-  <a class="hd__logo" href="/portal/" aria-label="Portal SíndicoLab, página inicial"><img src="/_portal/marcas/logo-sindicolab-cor.svg" alt="SíndicoLab" width="150" height="25"><span>Portal</span></a>
+  <a class="hd__logo" href="/portal/" aria-label="Portal SíndicoLab, página inicial"><img src="/_portal/marcas/logo-sindicolab-cor.svg" alt="SíndicoLab" width="150" height="25"></a>
   <nav class="hd__nav" aria-label="Portal">
     <a href="/portal/ultimas" <?= $nav === 'ultimas' ? 'aria-current="page"' : '' ?>>Últimas</a>
     <?php if ($tem_resp): ?><a href="/portal/respostas" <?= $nav === 'respostas' ? 'aria-current="page"' : '' ?>>Respostas</a><?php endif ?>

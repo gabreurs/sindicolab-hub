@@ -78,7 +78,6 @@ ul,ol{padding:0;list-style:none}
 .hd__btn .ic{width:21px;height:21px}
 .hd__logo{display:flex;align-items:center;gap:10px;flex:none}
 .hd__logo img{height:22px;width:auto}
-.hd__logo span{font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--violeta);padding:4px 9px;border-radius:999px;background:linear-gradient(135deg,rgba(64,109,255,.1),rgba(123,79,232,.14));line-height:1}
 .hd__nav,.hd__busca{display:none}
 .hd__lupa{margin-left:auto}
 .hd__news{display:none}
@@ -313,13 +312,13 @@ a.kick:hover{opacity:.8}
 /* ---------- patrocinadores ---------- */
 .apoio{padding:6px 0}
 .apoio__in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 24px;padding:20px 24px 24px}
-.apoio__l{order:1;flex:1 0 100%;display:grid;grid-template-columns:repeat(6,1fr);gap:22px 20px}
+.apoio__l{order:1;flex:1 0 100%;display:grid;grid-template-columns:repeat(5,1fr);gap:22px 20px}
 .apoio__i{display:flex;justify-content:center}
 .apoio__i img{width:100%;height:46px;max-width:128px;object-fit:contain;filter:grayscale(1);opacity:.6;transition:filter .3s,opacity .3s}
 .apoio__i:hover img{filter:none;opacity:1}
 .apoio__cta{margin-left:auto;height:40px}
-@media(max-width:900px){.apoio__l{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:720px){.apoio__l{grid-template-columns:repeat(3,1fr);gap:20px 16px}.apoio__i img{height:38px}.apoio__cta{order:2;margin:4px auto 0}}
+
+@media(max-width:720px){.apoio__l{grid-template-columns:repeat(2,1fr);gap:18px 16px}.apoio__i img{height:38px}.apoio__cta{order:2;margin:4px auto 0}}
 
 /* ---------- matéria ---------- */
 .trilha{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--fraco)}

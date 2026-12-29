@@ -81,6 +81,26 @@ function ajustes($pdo): void {
     importar_contas($pdo);
     semear_materiais($pdo);
     somar_patrocinadores($pdo);
+    tirar_mlg_e_damas($pdo);
+}
+
+/**
+ * 29/12/2026: MLG e Damas e Reis deixam de patrocinar. Saem da faixa de logos e os banners deles ficam pausados.
+ * Nada é apagado (relatórios continuam) e dá para religar pelo painel. Roda uma vez.
+ */
+function tirar_mlg_e_damas($pdo): void {
+    if ($pdo->query("select 1 from config where k = 'mlg_damas_fora'")->fetch()) return;
+    $pdo->beginTransaction();
+    try {
+        $pdo->prepare("insert into config (k, v) values ('mlg_damas_fora', ?)")->execute([date('c')]);
+        $logo = $pdo->prepare('update apoiadores set ativo = 0 where nome = ?');
+        $banner = $pdo->prepare("update campanhas set situacao = 'pausada' where anunciante_id in (select id from anunciantes where nome = ?)");
+        foreach (['MLG', 'Damas e Reis da Limpeza'] as $nome) { $logo->execute([$nome]); $banner->execute([$nome]); }
+        $pdo->commit();
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        error_log('[portal] mlg e damas: ' . $e->getMessage());
+    }
 }
 
 /** Patrocinadores que entraram em 29/12/2026: somam aos que já estavam, uma vez só. Depois são do painel (Parceiros). */
