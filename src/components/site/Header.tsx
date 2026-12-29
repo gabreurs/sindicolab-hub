@@ -4,6 +4,7 @@ import { Menu, X, Search } from "lucide-react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { MegaMenu } from "./MegaMenu";
 import { BrandMark } from "./BrandMark";
+import { LinkInicio } from "@/components/site/LinkInicio";
 import { useSearch } from "./GlobalSearch";
 import { SessionMenu } from "./SessionMenu";
 import { IconButton } from "@/components/ui/icon-button";
@@ -43,8 +44,7 @@ export function Header() {
             isDarkPage ? "glass-dark glass-nav" : "glass glass-nav"
           }`}
         >
-          <Link
-            to="/"
+          <LinkInicio
             aria-label="SíndicoLab — home"
             className="site-header-brand flex min-w-0 flex-1 shrink items-center overflow-hidden md:flex-none"
           >
@@ -57,7 +57,7 @@ export function Header() {
             <span className="hidden md:inline-flex items-center">
               <BrandMark size={30} variant={isDarkPage && solid ? "white-blue" : "black-blue"} />
             </span>
-          </Link>
+          </LinkInicio>
 
           <nav
             className="header-nav hidden min-w-0 shrink items-center gap-[var(--header-inner-gap)] text-sm lg:flex"

@@ -152,7 +152,7 @@ function cabecalho(array $o): void {
     <p class="gaveta__h">Editorias</p>
     <nav class="gaveta__l gaveta__eds"><?php foreach ($eds as $c): ?><a href="<?= url_categoria($c['slug']) ?>" style="--c:<?= e($c['cor']) ?>"><?= e($c['nome']) ?><small><?= (int)$c['n'] ?></small></a><?php endforeach ?></nav>
     <p class="gaveta__h">SíndicoLab</p>
-    <nav class="gaveta__l"><a href="/">Início do site</a><a href="/academy">Academy</a><a href="/materiais">Materiais</a><a href="/eventos">Eventos</a><a href="/quem-somos">Quem somos</a><a href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie no portal</a></nav>
+    <nav class="gaveta__l"><a href="<?= QUERO1SINDICO ?>" target="_blank" rel="noopener">Quero um síndico</a><a href="/academy">Academy</a><a href="/materiais">Materiais</a><a href="/eventos">Eventos</a><a href="<?= GRUPO_SINDICOS ?>" target="_blank" rel="noopener">Grupo de síndicos</a><a href="/quem-somos">Quem somos</a><a href="<?= e(wa('Olá, Rafael! Vim pelo Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Fale conosco</a><a href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie no portal</a></nav>
     <a class="btn btn--azul gaveta__news" href="<?= SUBSTACK ?>" target="_blank" rel="noopener"><?= ic('mail') ?>Assinar a newsletter</a>
   </aside>
 </div>
@@ -160,11 +160,66 @@ function cabecalho(array $o): void {
 <?php
 }
 
-function rodape(): void {
+/**
+ * Sugestão ligada à editoria da matéria (só uma). 'url' de fora do site abre em outra aba.
+ * Padrão: newsletter.
+ */
+function sugestao(string $cat): array {
+    $mapa = [
+        'materiais' => [['assembleias', 'juridico', 'direito', 'custo', 'custo-condoiminial', 'gestao', 'manutencao'], 'Modelos e checklists para usar no seu condomínio', 'Ver materiais', '/materiais'],
+        'sindico' => [['sindicos', 'casos-reais', 'reportagem', 'reportagem-especial'], 'Procurando síndico profissional?', 'Quero um síndico', QUERO1SINDICO],
+        'academy' => [['equipe', 'seguranca', 'tecnologia', 'esg'], 'Cursos para síndicos e equipes', 'Conhecer a Academy', '/academy'],
+        'grupo' => [['comportamento', 'comportamento-condominial', 'moradores'], 'Troque experiências com outros síndicos', 'Entrar no grupo', GRUPO_SINDICOS],
+    ];
+    foreach ($mapa as $id => [$slugs, $frase, $rotulo, $url]) if (in_array($cat, $slugs, true)) return compact('id', 'frase', 'rotulo', 'url');
+    return ['id' => 'newsletter', 'frase' => 'Receba as próximas notícias no seu e-mail', 'rotulo' => 'Assinar a newsletter', 'url' => SUBSTACK];
+}
+
+/** Atributos de um link: os de fora abrem em outra aba. */
+function href(string $url): string {
+    return 'href="' . e($url) . '"' . (str_starts_with($url, 'http') ? ' target="_blank" rel="noopener"' : '');
+}
+
+/** Botão de canto "Explorar": o que havia na antiga home, sem ocupar o portal. Sem JS fica escondido (o rodapé tem os links). */
+function explorar(?array $sug = null): void {
+    $item = fn(string $url, string $icone, string $nome, string $desc, string $classe = '') =>
+        '<a class="explorar__item' . $classe . '" ' . href($url) . '>' . ic($icone) . '<span><b>' . e($nome) . '</b><small>' . e($desc) . '</small></span></a>';
+    ?>
+<div class="explorar" data-explorar>
+  <button class="explorar__btn" type="button" aria-expanded="false" aria-controls="explorar-painel" aria-label="Explorar o SíndicoLab"><img src="/_portal/marcas/simbolo-sindicolab-branco.svg" alt="" width="20" height="21"><span>Explorar</span></button>
+  <div class="explorar__painel" id="explorar-painel" role="dialog" aria-label="Tudo do SíndicoLab" hidden>
+    <div class="explorar__topo"><h2>Tudo do SíndicoLab</h2><button type="button" class="explorar__x" data-explorar-fechar aria-label="Fechar"><?= ic('x') ?></button></div>
+    <div class="explorar__rolo">
+      <div class="explorar__destaques">
+        <?= $item(QUERO1SINDICO, 'pessoa', 'Quero um síndico', 'Para o seu condomínio', ' explorar__item--alto') ?>
+        <?= $item('/materiais', 'baixar', 'Materiais', 'Modelos e checklists prontos', ' explorar__item--alto') ?>
+      </div>
+      <?= $item('/academy', 'curso', 'SíndicoLab Academy', 'Cursos no seu ritmo') ?>
+      <?= $item('/eventos', 'agenda', 'Agenda de eventos', 'Encontros do setor') ?>
+      <?= $item(SUBSTACK, 'mail', 'Newsletter', 'O resumo da semana no seu e-mail') ?>
+      <?= $item(GRUPO_SINDICOS, 'grupo', 'Grupo de síndicos', 'Conversa no WhatsApp') ?>
+    </div>
+    <a class="btn btn--azul explorar__fale" <?= href(wa('Olá, Rafael! Vim pelo Portal SíndicoLab.')) ?>><?= ic('whats') ?>Fale conosco</a>
+    <div class="explorar__pe">
+      <a <?= href(QUERO1SINDICO_CADASTRO) ?>>Cadastrar síndico</a><a href="/quem-somos">Quem somos</a>
+      <a class="explorar__rede" <?= href(YOUTUBE) ?> aria-label="YouTube do SíndicoLab"><?= ic('yt') ?></a><a class="explorar__rede" <?= href(INSTAGRAM) ?> aria-label="Instagram do SíndicoLab"><?= ic('insta') ?></a>
+    </div>
+  </div>
+  <?php if ($sug): ?>
+  <div aria-live="polite">
+    <div class="explorar__dica" data-dica hidden><p><?= e($sug['frase']) ?></p><a <?= href($sug['url']) ?>><?= e($sug['rotulo']) ?><?= ic('seta') ?></a><button type="button" data-dica-fechar aria-label="Fechar sugestão"><?= ic('x') ?></button></div>
+  </div>
+  <?php endif ?>
+</div>
+<?php
+}
+
+function rodape(?array $sug = null): void {
     $eds = editorias();
     $tem_resp = (bool)respostas(1);
     ?>
 </main>
+<?php explorar($sug); // antes do rodapé: na ordem do teclado vem logo depois do conteúdo ?>
 <footer class="ft">
   <div class="wrap ft__in">
     <div class="ft__marca"><img src="/_portal/marcas/logo-sindicolab-cor-branco.svg" alt="SíndicoLab" width="160" height="26" loading="lazy">
@@ -173,7 +228,7 @@ function rodape(): void {
       <a class="btn btn--azul" href="<?= SUBSTACK ?>" target="_blank" rel="noopener"><?= ic('mail') ?>Assinar a newsletter</a></div>
     <nav class="ft__col ft__col--eds" aria-label="Editorias"><b>Editorias</b><div><?php foreach ($eds as $c): ?><a href="<?= url_categoria($c['slug']) ?>"><?= e($c['nome']) ?></a><?php endforeach ?></div></nav>
     <nav class="ft__col" aria-label="Portal"><b>Portal</b><a href="/portal/ultimas">Últimas notícias</a><?php if ($tem_resp): ?><a href="/portal/respostas">Respostas do síndico</a><?php endif ?><a href="/portal/autores">Autores</a><a href="/portal/feed.xml">Feed RSS</a><a href="<?= e(wa('Olá, Rafael! Quero anunciar no Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Anuncie</a><a href="<?= e(wa('Olá, Rafael! Vim pelo Portal SíndicoLab.')) ?>" target="_blank" rel="noopener">Fale com a redação</a></nav>
-    <nav class="ft__col" aria-label="SíndicoLab"><b>SíndicoLab</b><a href="/">Início do site</a><a href="/academy">Academy</a><a href="/materiais">Materiais</a><a href="/eventos">Eventos</a><a href="/quem-somos">Quem somos</a></nav>
+    <nav class="ft__col" aria-label="SíndicoLab"><b>SíndicoLab</b><a href="<?= QUERO1SINDICO ?>" target="_blank" rel="noopener">Quero um síndico</a><a href="<?= QUERO1SINDICO_CADASTRO ?>" target="_blank" rel="noopener">Cadastrar síndico</a><a href="/academy">Academy</a><a href="/materiais">Materiais</a><a href="/eventos">Eventos</a><a href="<?= GRUPO_SINDICOS ?>" target="_blank" rel="noopener">Grupo de síndicos</a><a href="/quem-somos">Quem somos</a></nav>
   </div>
   <nav class="wrap ft__legal" aria-label="Institucional"><a href="/politica-de-privacidade">Política de privacidade</a><a href="/termos">Termos de uso</a><a href="/politica-editorial">Política editorial</a><a href="/contato">Contato</a><button type="button" onclick="window.slCookies &amp;&amp; window.slCookies()">Preferências de cookies</button></nav>
   <div class="wrap ft__base"><span>© <?= date('Y') ?> SíndicoLab. Todos os direitos reservados.</span><span>Feito por <a href="https://studiomarqo.com.br" target="_blank" rel="noopener">Studio Marqo</a></span></div>
@@ -199,6 +254,13 @@ function sprite(): string {
         . '<symbol id="i-insta" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></symbol>'
         . '<symbol id="i-yt" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="3.5"/><path d="m10 9.5 4.5 2.5-4.5 2.5z" fill="currentColor" stroke="none"/></symbol>'
         . '<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor" stroke="none"/></symbol>'
+        . '<symbol id="i-pessoa" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol>'
+        . '<symbol id="i-pessoa-mais" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 20a7 7 0 0 1 12-4.9M18 14v6M15 17h6"/></symbol>'
+        . '<symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.5 16.5 11M5 20h14"/></symbol>'
+        . '<symbol id="i-curso" viewBox="0 0 24 24"><path d="m2.5 9 9.500-4.500L21.500 9 12 13.500 2.500 9ZM6.500 11v4.500c3 2.500 8 2.500 11 0V11"/></symbol>'
+        . '<symbol id="i-agenda" viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M8 3v4M16 3v4M3.500 10h17"/></symbol>'
+        . '<symbol id="i-grupo" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.500"/><path d="M2.500 19.500a6.500 6.500 0 0 1 13 0M16 5.800a3.500 3.500 0 0 1 0 6.400M18 14.500a6.500 6.500 0 0 1 3.500 5"/></symbol>'
+        . '<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.500v.01"/></symbol>'
         . '<symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>'
         . '</defs></svg>';
 }

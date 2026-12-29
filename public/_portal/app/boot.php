@@ -12,6 +12,9 @@ const YOUTUBE = 'https://www.youtube.com/@SindicoLab/videos';
 const INSTAGRAM = 'https://instagram.com/sindicolab';
 const LINKEDIN = 'https://linkedin.com/company/sindicolab';
 const WHATSAPP = '5511960841033';
+const QUERO1SINDICO = 'https://quero1sindico.com/';
+const QUERO1SINDICO_CADASTRO = 'https://quero1sindico.com/cadastro';
+const GRUPO_SINDICOS = 'https://chat.whatsapp.com/GTRh8zayKC22XNwjpzPU68';
 const POR_PAGINA = 19;
 
 function pasta_dados(): string {

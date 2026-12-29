@@ -2,6 +2,8 @@ import { Heart, ArrowUpRight } from "lucide-react";
 import { InstagramIcon as Instagram, YoutubeIcon as Youtube, LinkedinIcon as Linkedin } from "@/components/icons/SocialIcons";
 import { Link } from "@tanstack/react-router";
 import { BrandMark } from "./BrandMark";
+import { LinkInicio } from "@/components/site/LinkInicio";
+import { HOME_ADORMECIDA } from "@/config/home";
 import marqoLogo from "@/assets/logo-marqo.svg";
 import { EXTERNAL_LINKS, whatsappRafaelUrl } from "@/config/external-links";
 import symbolBlackBlue from "@/assets/brand/symbol-black-blue.svg";
@@ -82,7 +84,7 @@ export function Footer() {
         {/* Newsletter */}
         <div className="footer-newsletter grid items-center border-b border-background/10 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <Link to="/" className="inline-flex"><BrandMark size={32} variant="white-blue" /></Link>
+            <LinkInicio className="inline-flex"><BrandMark size={32} variant="white-blue" /></LinkInicio>
             <h3 className="mt-6 font-display text-3xl md:text-4xl tracking-[-0.03em] leading-[1.05] max-w-md">
               Fique por dentro do mercado condominial.
             </h3>
@@ -148,16 +150,19 @@ export function Footer() {
             <a href="/politica-editorial" className="hover:text-background transition">Política editorial</a>
             <a href="/contato" className="hover:text-background transition">Contato</a>
             <button type="button" onClick={() => window.slCookies?.()} className="hover:text-background transition">Preferências de cookies</button>
-            <button
-              type="button"
-              onClick={() => {
-                try { window.__sindicoLabReplayIntro?.(); } catch {}
-              }}
-              className="hover:text-background transition opacity-60 hover:opacity-100"
-              aria-label="Reexecutar intro de marca"
-            >
-              Rever intro
-            </button>
+            {/* a intro só existe na home; com ela adormecida o botão não faria nada */}
+            {!HOME_ADORMECIDA && (
+              <button
+                type="button"
+                onClick={() => {
+                  try { window.__sindicoLabReplayIntro?.(); } catch {}
+                }}
+                className="hover:text-background transition opacity-60 hover:opacity-100"
+                aria-label="Reexecutar intro de marca"
+              >
+                Rever intro
+              </button>
+            )}
           </div>
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">

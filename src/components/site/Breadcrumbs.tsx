@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
+import { LinkInicio } from "@/components/site/LinkInicio";
 
 export type Crumb = { label: string; to?: string };
 
@@ -28,9 +29,9 @@ export function Breadcrumbs({
     >
       <ol className="text-xs flex items-center gap-1.5 flex-wrap py-3">
         <li>
-          <Link to="/" className="opacity-80 hover:opacity-100 transition">
+          <LinkInicio className="opacity-80 hover:opacity-100 transition">
             Início
-          </Link>
+          </LinkInicio>
         </li>
         {items.map((c, i) => (
           <li key={i} className="flex items-center gap-1.5">

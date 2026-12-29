@@ -241,6 +241,113 @@
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && !painel.hidden) { abre(false); drop.focus(); } });
   }
 
+  /* ---------- botão de canto "Explorar" e sugestão da matéria ---------- */
+  const exp = $('[data-explorar]');
+  if (exp) {
+    const btn = $('.explorar__btn', exp);
+    const painel = $('.explorar__painel', exp);
+    const dica = $('[data-dica]', exp);
+    const rodapeEl = $('.ft');
+    const raiz = document.documentElement;
+    let antes = scrollY;
+    let desceu = false;
+    let quadro = 0;
+
+    // nunca por cima de anúncio ou patrocinador (nem encostado)
+    const sobreAnuncio = (el) => {
+      if (!el.offsetWidth) return false;
+      // posição de repouso (offset*), sem o deslocamento da animação
+      const base = exp.getBoundingClientRect();
+      const x = base.left + el.offsetLeft;
+      const y = base.top + el.offsetTop;
+      return $$('.ad:not([hidden]), .apoio__in').some((a) => {
+        const r = a.getBoundingClientRect();
+        return r.width && r.height && r.left < x + el.offsetWidth + 8 && r.right > x - 8 && r.top < y + el.offsetHeight + 8 && r.bottom > y - 8;
+      });
+    };
+    const dicaAberta = () => dica && !dica.hidden;
+    const ajustar = () => {
+      quadro = 0;
+      if (!painel.hidden) return exp.classList.remove('recolhido');
+      const noRodape = rodapeEl && rodapeEl.getBoundingClientRect().top < innerHeight;
+      const tapa = sobreAnuncio(btn) || (dicaAberta() && sobreAnuncio(dica));
+      exp.classList.toggle('recolhido', Boolean(noRodape || tapa || (desceu && !dicaAberta())));
+    };
+    const pedir = () => { if (!quadro) quadro = requestAnimationFrame(ajustar); };
+
+    const fechar = (devolver = true) => {
+      if (painel.hidden) return;
+      const tinhaFoco = exp.contains(document.activeElement) || document.activeElement === document.body;
+      painel.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+      if (devolver && tinhaFoco) btn.focus({ preventScroll: true });
+      pedir();
+    };
+    const tirarDica = () => { if (dica) dica.hidden = true; pedir(); };
+    btn.addEventListener('click', () => {
+      if (!painel.hidden) return fechar();
+      tirarDica();
+      painel.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      exp.classList.remove('recolhido');
+      $('.explorar__item', painel).focus({ preventScroll: true });
+    });
+    $('[data-explorar-fechar]', exp).addEventListener('click', () => fechar());
+    painel.addEventListener('click', (e) => { if (e.target.closest('a')) fechar(false); });
+    document.addEventListener('click', (e) => { if (!exp.contains(e.target)) fechar(); });
+    exp.addEventListener('focusout', (e) => { if (e.relatedTarget && !exp.contains(e.relatedTarget)) fechar(false); });
+    addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!painel.hidden) fechar();
+      else if (dicaAberta() && dica.contains(document.activeElement)) { naoQuer(); btn.focus({ preventScroll: true }); }
+    });
+
+    // sugestão: só no computador, ao passar de 55% do texto, uma vez por sessão; fechada, some por 14 dias
+    const podeSugerir = () => {
+      try {
+        if (sessionStorage.getItem('sl-dica-vista')) return false;
+        if (Date.now() - (+localStorage.getItem('sl-dica-fechada') || 0) < 14 * 864e5) return false;
+      } catch (_) {}
+      return true;
+    };
+    function naoQuer() {
+      try { localStorage.setItem('sl-dica-fechada', Date.now()); } catch (_) {}
+      tirarDica();
+    }
+    const texto = $('#texto');
+    let esperando = Boolean(dica && texto && podeSugerir());
+    const sugerir = () => {
+      if (!esperando || innerWidth <= 720 || !painel.hidden || raiz.classList.contains('sl-com-aviso')) return;
+      const r = texto.getBoundingClientRect();
+      if ((innerHeight - r.top) / Math.max(1, r.height) < 0.55 || (rodapeEl && rodapeEl.getBoundingClientRect().top < innerHeight)) return;
+      dica.hidden = false;
+      // se cairia em cima de um anúncio, tenta de novo mais adiante
+      if (sobreAnuncio(dica) || sobreAnuncio(btn)) { dica.hidden = true; return; }
+      esperando = false;
+      try { sessionStorage.setItem('sl-dica-vista', '1'); } catch (_) {}
+      pedir();
+    };
+    if (dica) {
+      $('[data-dica-fechar]', dica).addEventListener('click', () => { naoQuer(); btn.focus({ preventScroll: true }); });
+      $('a', dica).addEventListener('click', () => setTimeout(tirarDica, 0));
+    }
+
+    addEventListener('scroll', () => {
+      const y = scrollY;
+      if (y <= 120) desceu = false;
+      else if (Math.abs(y - antes) > 6) desceu = y > antes;
+      if (Math.abs(y - antes) > 6 || y <= 120) antes = y;
+      sugerir();
+      pedir();
+    }, { passive: true });
+    addEventListener('resize', pedir);
+    addEventListener('load', () => { pedir(); setTimeout(pedir, 1500); });
+    // aparece só depois que o aviso de cookies teve a chance de entrar (ele abre no DOMContentLoaded)
+    const mostrarBotao = () => setTimeout(() => { exp.classList.add('pronto'); pedir(); }, 0);
+    if (document.readyState === 'complete') mostrarBotao();
+    else document.addEventListener('DOMContentLoaded', mostrarBotao);
+  }
+
   /* "/" abre a busca */
   addEventListener('keydown', (e) => {
     if (e.key !== '/' || /input|textarea|select/i.test(document.activeElement?.tagName || '')) return;

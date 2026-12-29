@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { BrandMark } from "../BrandMark";
+import { LinkInicio } from "@/components/site/LinkInicio";
 
 const nav = [
   { label: "Conteúdos", to: "/portal" },
@@ -15,9 +16,9 @@ export function HeaderV2() {
   return (
     <header className="sticky top-0 z-[70] w-full bg-v2-nav text-white">
       <div className="site-container flex h-[62px] items-center justify-between gap-4">
-        <Link to="/" aria-label="SíndicoLab — página inicial" className="shrink-0">
+        <LinkInicio aria-label="SíndicoLab — página inicial" className="shrink-0">
           <BrandMark size={28} variant="white-purple" />
-        </Link>
+        </LinkInicio>
 
         <nav className="hidden items-center gap-9 md:flex">
           {nav.map((n) => (

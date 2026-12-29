@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import {
   Outlet,
-  Link,
   createRootRouteWithContext,
   useRouter,
   useRouterState,
@@ -11,6 +10,7 @@ import { TransitionProvider } from "@/providers/TransitionProvider";
 import { AuthProvider } from "@/lib/auth/AuthProvider";
 import { clearNativeScrollLock } from "@/lib/scroll-lock";
 import { WhatsAppDock } from "@/components/site/WhatsAppDock";
+import { LinkInicio } from "@/components/site/LinkInicio";
 import { GlobalSearch } from "@/components/site/GlobalSearch";
 import { clearTenantOverride, isPlatformHost } from "@/lib/tenant/TenantProvider";
 
@@ -49,12 +49,11 @@ function NotFoundComponent() {
           O endereço que você buscou não existe no SíndicoLab.
         </p>
         <div className="mt-6">
-          <Link
-            to="/"
+          <LinkInicio
             className="inline-flex items-center justify-center rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-background transition-colors hover:bg-brand"
           >
             Voltar para a home
-          </Link>
+          </LinkInicio>
         </div>
       </div>
     </div>
@@ -79,9 +78,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           >
             Tentar novamente
           </button>
-          <a href="/" className="rounded-full border border-border px-4 py-2 text-sm">
+          <LinkInicio className="rounded-full border border-border px-4 py-2 text-sm">
             Home
-          </a>
+          </LinkInicio>
         </div>
       </div>
     </div>

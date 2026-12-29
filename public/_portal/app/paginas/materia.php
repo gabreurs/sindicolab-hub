@@ -2,6 +2,7 @@
 // Página da matéria. $a vem do roteador. Topo em duas colunas (título e foto lado a lado, tudo na primeira tela),
 // texto com ouvir e tamanho da letra, compartilhar ao lado e coluna com banner e "Agora no portal".
 $temas = $a['cat_slug'] ? [$a['cat_slug']] : []; // campanhas por assunto
+$sug = sugestao((string)($a['cat_slug'] ?? '')); // uma sugestão do ecossistema, pela editoria
 $corpo = sem_links_futuros(limpar_html($a['html'])) ?: '<p>' . e($a['resumo']) . '</p>';
 // banner no meio do texto: depois do 3º parágrafo (ou no fim, se o texto for curto)
 $partes = preg_split('#(?<=</p>)#', $corpo, -1, PREG_SPLIT_NO_EMPTY);
@@ -85,6 +86,10 @@ cabecalho([
       <p class="aviso-resp">Conteúdo informativo, escrito a partir do texto da lei citado acima. Cada condomínio tem a sua convenção: para um caso concreto, consulte a assessoria jurídica do condomínio.</p>
       <a class="cta-ac" href="/academy/catalogo"><img src="/_portal/marcas/icone-academy.webp" alt="" width="56" height="56" loading="lazy"><span><b>Quer dominar isso de vez?</b><small>Na SíndicoLab Academy, as trilhas para síndicos e conselheiros vão do básico da lei à rotina do prédio.</small></span><?= ic('seta') ?></a>
       <?php endif ?>
+      <?php // no celular a sugestão é uma linha no fim do texto; não repete a newsletter do rodapé da matéria nem o convite da Academy das respostas
+      if ($sug['id'] !== 'newsletter' && !($resp && $sug['id'] === 'academy')): ?>
+      <p class="sug-linha"><?= e($sug['frase'] . (str_ends_with($sug['frase'], '?') ? '' : '.')) ?> <a <?= href($sug['url']) ?>><?= e($sug['rotulo']) ?></a></p>
+      <?php endif ?>
       <footer class="mat-pe">
         <?php if ($a['cat_slug']): ?><a class="pill" href="<?= url_categoria($a['cat_slug']) ?>"><?= e($a['cat_nome']) ?></a><?php endif ?>
         <a class="news-linha" href="<?= SUBSTACK ?>" target="_blank" rel="noopener"><?= ic('mail') ?><span><b>Gostou?</b> Receba as próximas na newsletter do SíndicoLab.</span></a>
@@ -103,4 +108,4 @@ cabecalho([
 <section class="sec wrap" aria-labelledby="rel-t"><div class="sec__h"><h2 id="rel-t">Leia também</h2><?php if ($a['cat_slug']): ?><a class="btn-sec" href="<?= url_categoria($a['cat_slug']) ?>">Mais de <?= e($a['cat_nome']) ?><?= ic('seta') ?></a><?php endif ?></div><div class="grade4"><?php foreach ($rel as $x) echo cartao($x); ?></div></section>
 <?php endif ?>
 <?php endif ?>
-<?php rodape();
+<?php rodape($sug);
