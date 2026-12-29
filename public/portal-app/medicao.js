@@ -45,6 +45,71 @@
     (window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = sim ? 0 : 1;
   }
 
+  /* ---------- contexto da página ---------- */
+  var CHAVES = ['local', 'destino', 'arquivo', 'anunciante', 'posicao', 'peca', 'materia', 'method', 'content_type', 'item_id', 'rede', 'curso', 'evento_nome',
+    'sugestao', 'escolha', 'termo', 'tipo_erro', 'pagina_url', 'pagina_titulo'];
+  var TIPOS = [[/^\/$/, 'home_antiga'], [/^\/academy$/, 'academy'], [/^\/academy\/catalogo$/, 'academy_catalogo'], [/^\/academy\/curso\//, 'academy_curso'],
+    [/^\/materiais$/, 'materiais'], [/^\/materiais\//, 'material'], [/^\/eventos$/, 'eventos'], [/^\/eventos\//, 'evento'],
+    [/^\/(quem-somos|sobre|contato)$/, 'institucional'], [/^\/(politica-[^/]*|termos)$/, 'legal']];
+  function caminho() { return location.pathname.replace(/\/+$/, '') || '/'; }
+  function corta(v, n) { return typeof v === 'string' ? v.slice(0, n || 100) : v; }
+  function contexto() {
+    function meta(nome) { var el = document.querySelector('meta[name="sl-' + nome + '"]'); return (el && el.getAttribute('content')) || undefined; }
+    var tipo = meta('tipo');
+    if (!tipo) {
+      var p = caminho();
+      tipo = 'outro';
+      for (var i = 0; i < TIPOS.length; i++) if (TIPOS[i][0].test(p)) { tipo = TIPOS[i][1]; break; }
+    }
+    return { tipo_pagina: tipo, editoria: corta(meta('editoria')), autor: corta(meta('autor')) };
+  }
+  /* quem entra pela raiz é levado ao portal: a origem verdadeira (Google, Instagram) vem guardada pelo index.html */
+  function referencia() {
+    var r = document.referrer;
+    try {
+      var g = sessionStorage.getItem('sl-ref');
+      sessionStorage.removeItem('sl-ref');
+      if (g && r.replace(/[?#].*$/, '') === location.origin + '/') r = g;
+    } catch (e) {}
+    return corta(r, 1000) || undefined;
+  }
+  function ultimoTrecho(p) { return p.replace(/\/+$/, '').split('/').pop() || undefined; }
+  function slug(re) { var m = re.exec(location.pathname); return m ? m[1] : undefined; }
+  function rotulo(el) { return (el && el.textContent.replace(/\s+/g, ' ').trim()) || undefined; }
+  /* em que parte da página o link está */
+  function onde(a) {
+    function em(s) { return a.closest(s); }
+    if (em('.explorar__dica, .sug-linha')) return 'sugestao';
+    if (em('.explorar')) return 'explorar';
+    if (em('.gaveta')) return 'menu';
+    var h = em('header');
+    // cabeçalho de matéria, lista ou seção não é o topo do site
+    if (em('.hd') || (h && !h.matches('.mat-h, .lh, .sec__h') && !h.closest('article, section, aside, [role="dialog"]'))) return 'cabecalho';
+    var f = em('footer');
+    if (em('.ft') || (f && !f.matches('.mat-pe') && !f.closest('article'))) return 'rodape';
+    if (em('.comp')) return 'compartilhar';
+    if (em('.apoio')) return 'patrocinadores';
+    if (em('.mat-lado, .lista__lado')) return 'lateral';
+    // cartões também são <article>: matéria é só o texto aberto
+    if (em('article[data-artigo], article.portal-article')) return 'materia';
+    return 'conteudo';
+  }
+
+  /** Evento para o Tag Manager. Nunca mandar e-mail, telefone ou nome de visitante. */
+  window.slEvento = function (nome, params) {
+    if (!ligado || privado()) return;
+    var p = params || {};
+    var d = contexto();
+    // todas as chaves vão sempre: assim um evento não herda o valor do anterior
+    CHAVES.forEach(function (k) { d[k] = corta(p[k], k === 'pagina_url' ? 1000 : 100); });
+    if (nome === 'share') {
+      d.content_type = d.content_type || d.tipo_pagina;
+      d.item_id = d.item_id || corta(ultimoTrecho(location.pathname));
+    }
+    d.event = nome;
+    window.dataLayer.push(d);
+  };
+
   var ligado = false;
   function ligar() {
     if (ligado || privado() || !ativo()) return;
@@ -58,6 +123,9 @@
     if (e) gtag('consent', 'update', consentimento(e === 'aceito'));
     anunciosSemPerfil(e === 'aceito');
     if (GTM_ID) {
+      var c = contexto();
+      c.pagina_referencia = referencia();
+      window.dataLayer.push(c);
       window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
       var s = document.createElement('script');
       s.async = true;
@@ -109,6 +177,7 @@
     memoria = sim ? 'aceito' : 'recusado';
     try { localStorage.setItem(CHAVE, JSON.stringify({ v: memoria, d: Date.now() })); } catch (e) {}
     if (ligado) gtag('consent', 'update', consentimento(sim));
+    window.slEvento('cookies_escolha', { escolha: sim ? 'aceito' : 'recusado' });
     anunciosSemPerfil(sim);
     if (!sim) apagarCookies();
     fechar();
@@ -159,6 +228,19 @@
 
   /* no React as páginas trocam sem recarregar: o que vale é o endereço atual */
   var eraPrivado = privado();
+  var ultimoCaminho = caminho();
+  var espera = 0;
+  /* troca de página sem recarregar: a primeira visualização é da tag do Google, as seguintes saem daqui */
+  function paginaVirtual(jaLigado) {
+    if (caminho() === ultimoCaminho) return;
+    ultimoCaminho = caminho();
+    clearTimeout(espera);
+    // se o Tag Manager só ligou agora (a primeira página era privada), a tag do Google já conta esta
+    if (!jaLigado || privado()) return;
+    espera = setTimeout(function () { // o título demora um instante para mudar
+      window.slEvento('pagina_virtual', { pagina_url: location.href.split('#')[0], pagina_titulo: document.title });
+    }, 350);
+  }
   function conferir() {
     var agora = privado();
     if (ligado && agora !== eraPrivado) {
@@ -166,8 +248,10 @@
       gtag('consent', 'update', consentimento(!agora && escolha() === 'aceito'));
     }
     eraPrivado = agora;
-    if (agora) { fechar(); return; }
+    var jaLigado = ligado;
+    if (agora) { paginaVirtual(jaLigado); fechar(); return; }
     ligar();
+    paginaVirtual(jaLigado);
     if (ativo() && !escolha()) abrir(false);
   }
 
@@ -181,18 +265,46 @@
   });
   window.addEventListener('popstate', function () { setTimeout(conferir, 0); });
 
-  /* ---------- eventos (só estes três) ---------- */
-  document.addEventListener('click', function (e) {
+  /* ---------- eventos (lista completa em docs/medicao/LEIA-ME.md) ---------- */
+  /* um clique num link = um evento; banners e patrocinadores são contados pelo portal.js */
+  function clicou(e) {
+    if (e.type === 'auxclick' && e.button !== 1) return;
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    if (!a || !ligado || privado()) return;
+    if (!a || !ligado || privado() || a.closest('.ad, [data-apoio]')) return;
     var u;
     try { u = new URL(a.href, location.href); } catch (err) { return; }
-    if (u.hostname === 'wa.me' || u.hostname === 'api.whatsapp.com') window.dataLayer.push({ event: 'whatsapp_clique' });
-    else if (/(^|\.)substack\.com$/.test(u.hostname)) window.dataLayer.push({ event: 'newsletter_clique' });
-    else if (/\.pdf$/i.test(u.pathname) || a.hasAttribute('download')) {
-      window.dataLayer.push({ event: 'material_baixado', arquivo: a.getAttribute('download') || u.pathname.split('/').pop() });
+    var h = u.hostname.replace(/^www\./, '');
+    var local = onde(a);
+    function de(re) { return re.test(h); }
+    function manda(nome, p) { p = p || {}; if (nome !== 'share') p.local = local; window.slEvento(nome, p); }
+    function compartilhou(rede) { manda('share', { method: rede }); }
+
+    if (a.hasAttribute('data-inscricao')) return manda('evento_inscricao_clique', { evento_nome: slug(/^\/eventos\/([^/]+)/) || rotulo(a) });
+    if (h === 'wa.me' || h === 'api.whatsapp.com') {
+      var numero = (u.searchParams.get('phone') || u.pathname).replace(/\D/g, '');
+      var msg = u.searchParams.get('text') || '';
+      if (!numero && msg && /^\/(send\/?)?$/.test(u.pathname)) return compartilhou('whatsapp');
+      return manda(numero && /anunciar|patrocin/i.test(msg) ? 'anunciar_clique' : 'whatsapp_clique');
     }
-  }, true);
+    if (de(/(^|\.)linkedin\.com$/) && /^\/(sharing|shareArticle)/.test(u.pathname)) return compartilhou('linkedin');
+    if (de(/(^|\.)facebook\.com$/) && /^\/sharer/.test(u.pathname)) return compartilhou('facebook');
+    if (de(/^(twitter|x)\.com$/) && /^\/(intent|share)/.test(u.pathname)) return compartilhou('x');
+    if (h === 'chat.whatsapp.com') return manda('grupo_clique');
+    if (de(/(^|\.)substack\.com$/)) return manda('newsletter_clique');
+    if (h === 'quero1sindico.com') return manda(/^\/cadastro(\/|$)/.test(u.pathname) ? 'cadastrar_sindico_clique' : 'quero_sindico_clique');
+    if (de(/(^|\.)kiwify\.com(\.br)?$/)) {
+      return manda('curso_compra_clique', { curso: a.getAttribute('data-curso') || slug(/^\/academy\/curso\/([^/]+)/) || rotulo(document.querySelector('h1')) });
+    }
+    if (de(/(^|\.)sympla\.com(\.br)?$/)) return manda('evento_inscricao_clique', { evento_nome: slug(/^\/eventos\/([^/]+)/) || rotulo(a) });
+    var rede = /(^|\.)(instagram|youtube|linkedin|facebook)\.com$/.exec(h);
+    if (rede || h === 'youtu.be') return manda('rede_social_clique', { rede: rede ? rede[2] : 'youtube' });
+    if (u.protocol === 'mailto:' || u.protocol === 'tel:') return manda('contato_clique', { destino: u.protocol === 'tel:' ? 'telefone' : 'email' });
+    if (/\.(pdf|docx|xlsx|zip)$/i.test(u.pathname) || a.hasAttribute('download')) {
+      manda('material_baixado', { arquivo: a.getAttribute('download') || u.pathname.split('/').pop() });
+    } else if (local === 'sugestao') window.slEvento('sugestao_clique', { sugestao: rotulo(a) });
+  }
+  document.addEventListener('click', clicou, true);
+  document.addEventListener('auxclick', clicou, true);
 
   ligar();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', conferir);

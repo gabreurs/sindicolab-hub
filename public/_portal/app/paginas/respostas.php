@@ -8,7 +8,7 @@ $total = count($todas);
 cabecalho([
     'titulo' => 'Respostas do síndico: dúvidas de condomínio respondidas | Portal SíndicoLab',
     'desc' => 'Respostas diretas para as dúvidas mais pesquisadas sobre condomínio: assembleia, quórum, taxa em atraso, síndico, obras, barulho, animais e LGPD, com o artigo de lei de cada uma.',
-    'canon' => '/portal/respostas', 'nav' => 'respostas', 'corpo' => 'p-lista',
+    'canon' => '/portal/respostas', 'nav' => 'respostas', 'corpo' => 'p-lista', 'tipo' => 'respostas',
     'ld' => [ld_org(), [
         '@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => 'Respostas do síndico', 'url' => SITE . '/portal/respostas', 'inLanguage' => 'pt-BR',
         'mainEntity' => ['@type' => 'ItemList', 'numberOfItems' => $total, 'itemListElement' => array_map(fn($a, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'url' => SITE . url_materia($a), 'name' => $a['titulo']], $todas, array_keys($todas))],

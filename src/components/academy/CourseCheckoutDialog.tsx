@@ -82,6 +82,7 @@ export function CourseCheckoutDialog({ course, categoryName, onClose }: Props) {
             {course.external_checkout_url && (
               <a
                 href={course.external_checkout_url}
+                data-curso={course.slug}
                 target="_blank"
                 rel="noopener"
                 onClick={() => trackCheckoutClick(course, "course_dialog")}

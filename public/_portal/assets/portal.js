@@ -6,6 +6,10 @@
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const disp = () => (innerWidth >= 1100 ? 'c' : innerWidth >= 700 ? 't' : 'p');
 
+  // eventos do Tag Manager (medicao.js); não interfere na contagem própria do painel
+  const mede = (n, p) => { try { window.slEvento && window.slEvento(n, p); } catch (_) {} };
+  const trecho = (u) => u.split(/[?#]/)[0].replace(/\/+$/, '').split('/').pop();
+
   /* ---------- contagem (exibições, cliques, leitura) ---------- */
   let fila = [];
   let timer = 0;
@@ -77,13 +81,14 @@
   };
 
   const anotar = (ev, ja) => { if (mostra || navigator.webdriver) return; if (ja) { fila.push(ev); enviar(); } else conta(ev); };
+  const medeBanner = (n, x, pos) => { if (mostra || navigator.webdriver) return; mede(n, { anunciante: x.a, posicao: pos, peca: String(x.i) }); };
   const vivos = new Map(); // espaço -> estado da peça mostrada
   const testar = (slot) => {
     const v = vivos.get(slot);
     if (!v || v.ok) return;
     clearTimeout(v.t);
     if (!v.dentro || document.visibilityState !== 'visible' || (v.img && (!v.img.complete || !v.img.naturalWidth))) return;
-    v.t = setTimeout(() => { if (v.ok) return; v.ok = 1; anotar(['x', v.x.i, v.pos]); }, 1000);
+    v.t = setTimeout(() => { if (v.ok) return; v.ok = 1; anotar(['x', v.x.i, v.pos]); medeBanner('banner_visto', v.x, v.pos); }, 1000);
   };
   const olho = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((en) => {
     const v = vivos.get(en.target);
@@ -121,8 +126,9 @@
       if (e.type === 'auxclick' && e.button !== 1) return;
       if (!x.l || Date.now() - v.cl < 5000) return;
       v.cl = Date.now();
-      if (!v.ok) { v.ok = 1; clearTimeout(v.t); anotar(['x', x.i, pos]); }
+      if (!v.ok) { v.ok = 1; clearTimeout(v.t); anotar(['x', x.i, pos]); medeBanner('banner_visto', x, pos); }
       anotar(['c', x.i, pos], true);
+      medeBanner('banner_clique', x, pos);
     };
     caixa.addEventListener('click', clique);
     caixa.addEventListener('auxclick', clique);
@@ -140,25 +146,38 @@
   }
 
   /* logos dos patrocinadores: visível por 1 s conta uma vez por página; clique conta */
+  const medeApoio = (n, el) => { if (mostra || navigator.webdriver) return; mede(n, { anunciante: el.title }); };
   const apoio = 'IntersectionObserver' in window ? new IntersectionObserver((es) => es.forEach((en) => {
     const el = en.target; const id = +el.dataset.apoio;
     clearTimeout(el._t);
-    if (en.intersectionRatio >= 0.5 && document.visibilityState === 'visible') el._t = setTimeout(() => { if (el._ok) return; el._ok = 1; anotar(['x', id, 'apoiadores']); apoio.unobserve(el); }, 1000);
+    if (en.intersectionRatio >= 0.5 && document.visibilityState === 'visible') el._t = setTimeout(() => { if (el._ok) return; el._ok = 1; anotar(['x', id, 'apoiadores']); medeApoio('patrocinador_visto', el); apoio.unobserve(el); }, 1000);
   }), { threshold: [0, 0.5] }) : null;
-  $$('[data-apoio]').forEach((el) => { apoio?.observe(el); el.addEventListener('click', () => anotar(['c', +el.dataset.apoio, 'apoiadores'], true)); });
+  $$('[data-apoio]').forEach((el) => { apoio?.observe(el); el.addEventListener('click', () => { anotar(['c', +el.dataset.apoio, 'apoiadores'], true); medeApoio('patrocinador_clique', el); }); });
 
   /* ---------- leitura da matéria: conta depois de 15 s com a página aberta ou ao passar da metade do texto ---------- */
   const art = $('[data-artigo]');
   if (art) {
     let contou = false;
-    const lido = () => { if (contou) return; contou = true; conta(['l', +art.dataset.artigo, '']); enviar(); };
+    const materia = trecho(location.pathname);
+    const lido = () => { if (contou) return; contou = true; conta(['l', +art.dataset.artigo, '']); enviar(); mede('materia_lida', { materia }); };
     setTimeout(lido, 15000);
     const texto = $('#texto');
     const prog = $('#progress');
+    // leitura completa: o fim do texto na tela, depois de pelo menos 10 s na página
+    let concluiu = false;
+    const fim = () => {
+      if (concluiu || !texto || performance.now() < 10000 || document.visibilityState !== 'visible') return;
+      const b = texto.getBoundingClientRect().bottom;
+      if (b <= 0 || b > innerHeight) return;
+      concluiu = true;
+      mede('materia_concluida', { materia });
+    };
+    setTimeout(fim, 10100);
     addEventListener('scroll', () => {
       const h = document.documentElement;
       if (prog) prog.style.transform = `scaleX(${Math.min(1, h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight))})`;
       if (texto && texto.getBoundingClientRect().top + texto.offsetHeight / 2 < innerHeight) lido();
+      fim();
     }, { passive: true });
 
     // tamanho do texto (guardado no navegador)
@@ -184,13 +203,20 @@
         u.onend = () => estado(false);
         speechSynthesis.speak(u);
         estado(true);
+        mede('ouvir_materia', { materia });
       });
     } else if (ouvir) ouvir.closest('.ouvir').querySelector('.ouvir__play').hidden = true;
   }
 
   /* ---------- copiar link ---------- */
   const toast = (m) => { const t = $('#toast'); if (!t) return; t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2000); };
-  $$('[data-copiar]').forEach((b) => b.addEventListener('click', () => navigator.clipboard?.writeText(b.dataset.copiar).then(() => toast('Link copiado'), () => toast('Não foi possível copiar'))));
+  $$('[data-copiar]').forEach((b) => b.addEventListener('click', () => navigator.clipboard?.writeText(b.dataset.copiar).then(() => { toast('Link copiado'); mede('share', { method: 'copiar_link', item_id: trecho(b.dataset.copiar) }); }, () => toast('Não foi possível copiar'))));
+
+  /* ---------- página não encontrada e busca sem resultado ---------- */
+  if (document.body.classList.contains('p-404')) mede('pagina_404', { tipo_erro: '404', materia: location.pathname });
+  const termo = ($('.busca-g input[name=q]')?.defaultValue || '').trim();
+  // o que parecer e-mail, telefone ou documento não sai do navegador
+  if (termo && $('.vazio-txt') && !termo.includes('@') && termo.replace(/\D/g, '').length < 8) mede('busca_sem_resultado', { termo });
 
   /* ---------- menu (gaveta) ---------- */
   const gav = $('#gaveta');
@@ -290,6 +316,7 @@
       painel.hidden = false;
       btn.setAttribute('aria-expanded', 'true');
       exp.classList.remove('recolhido');
+      mede('explorar_aberto');
       $('.explorar__item', painel).focus({ preventScroll: true });
     });
     $('[data-explorar-fechar]', exp).addEventListener('click', () => fechar());
@@ -325,6 +352,7 @@
       if (sobreAnuncio(dica) || sobreAnuncio(btn)) { dica.hidden = true; return; }
       esperando = false;
       try { sessionStorage.setItem('sl-dica-vista', '1'); } catch (_) {}
+      mede('sugestao_vista', { sugestao: $('a', dica)?.textContent.trim() });
       pedir();
     };
     if (dica) {

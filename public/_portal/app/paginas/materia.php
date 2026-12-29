@@ -37,6 +37,7 @@ $pessoa = $a['aut_slug'] && !str_contains(mb_strtolower($autor), 'redação') &&
 cabecalho([
     'titulo' => $titulo_seo . ' | Portal SíndicoLab', 'og_titulo' => $titulo_seo, 'desc' => $desc, 'canon' => url_materia($a), 'imagem' => $img_abs,
     'nav' => $a['cat_slug'] ?? '', 'corpo' => 'p-materia', 'artigo' => $a, 'temas' => $temas, 'noindex' => !empty($PREVIA),
+    'tipo' => $resp ? 'resposta' : 'noticia', 'editoria' => $a['cat_nome'] ?? '', 'autor' => $autor,
     'ld' => array_filter([ld_org(), [
         '@context' => 'https://schema.org', '@type' => $resp ? 'Article' : 'NewsArticle', 'mainEntityOfPage' => $url, 'headline' => mb_substr($a['titulo'], 0, 110),
         'description' => $desc, 'image' => [$img_abs], 'datePublished' => $a['publicado_em'], 'dateModified' => $a['atualizado_em'] ?: $a['publicado_em'],

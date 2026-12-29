@@ -1,6 +1,6 @@
 <?php
 // Página não encontrada (status 404 já enviado).
-cabecalho(['titulo' => 'Página não encontrada | Portal SíndicoLab', 'desc' => 'Esta página não existe no Portal SíndicoLab.', 'noindex' => true, 'corpo' => 'p-404']);
+cabecalho(['titulo' => 'Página não encontrada | Portal SíndicoLab', 'desc' => 'Esta página não existe no Portal SíndicoLab.', 'noindex' => true, 'corpo' => 'p-404', 'tipo' => 'erro_404']);
 $rec = recentes(4);
 ?>
 <div class="wrap vazio">

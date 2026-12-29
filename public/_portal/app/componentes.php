@@ -108,6 +108,12 @@ function cabecalho(array $o): void {
 <?php foreach ($o['ld'] ?? [] as $ld): ?><script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 <?php endforeach ?>
 <script>document.documentElement.classList.add('js')</script>
+<?php // contexto para a medição (lido pelo medicao.js) ?>
+<meta name="sl-tipo" content="<?= e($o['tipo'] ?? 'outro') ?>">
+<?php if (!empty($o['editoria'])): ?><meta name="sl-editoria" content="<?= e($o['editoria']) ?>">
+<?php endif ?>
+<?php if (!empty($o['autor'])): ?><meta name="sl-autor" content="<?= e($o['autor']) ?>">
+<?php endif ?>
 <script src="<?= v_medicao() ?>"></script>
 <script src="<?= v('portal.js') ?>" defer></script>
 </head>

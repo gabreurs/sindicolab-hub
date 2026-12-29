@@ -88,7 +88,7 @@ switch (true) {
         $lista = da_categoria($c['slug'], POR_PAGINA, ($pag - 1) * POR_PAGINA);
         $total = total_publicados('c.slug = ?', [$c['slug']]);
         if (!$lista && $pag > 1) nao_encontrado();
-        $L = ['titulo' => $c['nome'], 'cor' => $c['cor'], 'sub' => $total . ' ' . ($total === 1 ? 'matéria' : 'matérias'), 'base' => url_categoria($c['slug']),
+        $L = ['tipo' => 'editoria', 'editoria' => $c['nome'], 'titulo' => $c['nome'], 'cor' => $c['cor'], 'sub' => $total . ' ' . ($total === 1 ? 'matéria' : 'matérias'), 'base' => url_categoria($c['slug']),
             'desc' => 'Notícias e análises de ' . mb_strtolower($c['nome']) . ' para síndicos, administradoras e moradores, no Portal SíndicoLab.', 'nav' => $c['slug'], 'temas' => [$c['slug']],
             'noindex' => $total < 3]; // editoria com pouca matéria: fora do índice (e do sitemap) até crescer
         require __DIR__ . '/app/paginas/lista.php';
@@ -100,7 +100,7 @@ switch (true) {
         $lista = do_autor($u['slug'], POR_PAGINA, ($pag - 1) * POR_PAGINA);
         if (!$lista) nao_encontrado();
         $total = total_publicados('u.slug = ?', [$u['slug']]);
-        $L = ['titulo' => $u['nome'], 'cor' => '#2f5bea', 'sub' => trim(($u['papel'] ? $u['papel'] . ' · ' : '') . $total . ' ' . ($total === 1 ? 'matéria' : 'matérias')),
+        $L = ['tipo' => 'autor', 'autor' => $u['nome'], 'titulo' => $u['nome'], 'cor' => '#2f5bea', 'sub' => trim(($u['papel'] ? $u['papel'] . ' · ' : '') . $total . ' ' . ($total === 1 ? 'matéria' : 'matérias')),
             'base' => url_autor($u['slug']), 'desc' => $u['bio'] ?: 'Matérias de ' . $u['nome'] . ' no Portal SíndicoLab.', 'nav' => 'autores', 'bio' => $u['bio']];
         require __DIR__ . '/app/paginas/lista.php';
         break;
@@ -110,7 +110,7 @@ switch (true) {
         $lista = recentes(POR_PAGINA, ($pag - 1) * POR_PAGINA);
         if (!$lista) nao_encontrado();
         $total = total_publicados();
-        $L = ['titulo' => 'Últimas notícias', 'cor' => '#0b1020', 'sub' => $total . ' matérias', 'base' => '/portal/ultimas', 'desc' => 'Todas as notícias do Portal SíndicoLab, da mais recente para a mais antiga.', 'nav' => 'ultimas'];
+        $L = ['tipo' => 'ultimas', 'titulo' => 'Últimas notícias', 'cor' => '#0b1020', 'sub' => $total . ' matérias', 'base' => '/portal/ultimas', 'desc' => 'Todas as notícias do Portal SíndicoLab, da mais recente para a mais antiga.', 'nav' => 'ultimas'];
         require __DIR__ . '/app/paginas/lista.php';
         break;
 
@@ -118,7 +118,7 @@ switch (true) {
         $termo = trim((string)($_GET['q'] ?? ''));
         $lista = $termo !== '' ? buscar($termo) : [];
         $pag = 1; $total = count($lista);
-        $L = ['titulo' => $termo !== '' ? 'Busca: ' . $termo : 'Buscar no portal', 'cor' => '#0b1020', 'sub' => $termo !== '' ? $total . ' ' . ($total === 1 ? 'resultado' : 'resultados') : '',
+        $L = ['tipo' => 'busca', 'titulo' => $termo !== '' ? 'Busca: ' . $termo : 'Buscar no portal', 'cor' => '#0b1020', 'sub' => $termo !== '' ? $total . ' ' . ($total === 1 ? 'resultado' : 'resultados') : '',
             'base' => '/portal/busca', 'desc' => 'Busca no Portal SíndicoLab.', 'nav' => '', 'busca' => $termo, 'noindex' => true];
         require __DIR__ . '/app/paginas/lista.php';
         break;

@@ -15,7 +15,7 @@ function Privacidade() {
     <PaginaLegal
       titulo="Política de privacidade"
       resumo="Como o SíndicoLab trata os dados de quem visita o site, lê o portal, assina a newsletter ou estuda na Academy, nos termos da Lei Geral de Proteção de Dados (Lei 13.709/2018)."
-      atualizada="22 de dezembro de 2026"
+      atualizada="29 de dezembro de 2026"
       secoes={[
         { id: "quem", t: "Quem cuida dos seus dados", c: <p>O SíndicoLab, responsável pelo site sindicolab.com, pelo Portal SíndicoLab e pela SíndicoLab Academy, é o controlador dos dados descritos aqui. Para qualquer assunto sobre privacidade, fale com a gente pelo {contato}.</p> },
         { id: "quais", t: "Quais dados coletamos", c: <>
@@ -41,6 +41,7 @@ function Privacidade() {
         </> },
         { id: "publicidade", t: "Publicidade e ferramentas do Google", c: <>
           <p>O site pode usar o Google AdSense para exibir anúncios, o Google Analytics para medir a audiência e o Google Tag Manager para administrar essas ferramentas.</p>
+          <p>O Analytics registra o que acontece nas páginas: visitas, matérias lidas, cliques em links, arquivos baixados, buscas sem resultado e anúncios vistos ou clicados. Não enviamos a ele nome, e-mail ou telefone.</p>
           <ul>
             <li>Fornecedores terceirizados, inclusive o Google, usam cookies para veicular anúncios com base em visitas anteriores que você fez a este site e a outros sites.</li>
             <li>Com os cookies de publicidade, o Google e seus parceiros podem veicular anúncios para você com base nas suas visitas a este e a outros sites da internet.</li>

@@ -105,6 +105,7 @@ function EventoPage() {
               {inscricao && !past && (
                 <a
                   href={inscricao}
+                  data-inscricao
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group mt-8 inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 font-medium text-background shadow-card transition-colors hover:bg-brand"

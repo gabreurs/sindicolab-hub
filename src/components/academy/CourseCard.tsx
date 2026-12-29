@@ -131,6 +131,7 @@ export const CourseCard = memo(function CourseCard({
             <div className="ax-card-actions">
               <a
                 href={course.external_checkout_url ?? undefined}
+                data-curso={course.slug}
                 target="_blank"
                 rel="noopener"
                 onClick={() => trackCheckoutClick(course, "catalog_card")}

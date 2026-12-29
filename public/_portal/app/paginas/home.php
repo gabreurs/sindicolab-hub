@@ -6,7 +6,7 @@
 require_once __DIR__ . '/../cursos.php';
 $todas = recentes(60);
 if (!$todas) {
-    cabecalho(['titulo' => NOME . ': notícias do mercado condominial', 'nav' => 'home', 'noindex' => true]);
+    cabecalho(['titulo' => NOME . ': notícias do mercado condominial', 'nav' => 'home', 'noindex' => true, 'tipo' => 'home']);
     echo '<div class="wrap vazio"><h1>As notícias estão a caminho</h1><p>Assine a newsletter para receber o resumo da semana.</p><a class="btn btn--azul" href="' . SUBSTACK . '" target="_blank" rel="noopener">Assinar a newsletter</a></div>';
     rodape();
     return;
@@ -59,7 +59,7 @@ usort($todas_eds, fn($x, $y) => $y['n'] <=> $x['n'] ?: strcmp($y['ultima'], $x['
 cabecalho([
     'titulo' => NOME . ': notícias do mercado condominial',
     'desc' => 'Notícias, análises e bastidores do mercado condominial para síndicos, administradoras e moradores. Gestão, segurança, legislação e o que muda no seu condomínio.',
-    'canon' => '/portal/', 'nav' => 'home', 'corpo' => 'p-home', 'imagem' => $palco[0]['capa'] ?: null,
+    'canon' => '/portal/', 'nav' => 'home', 'corpo' => 'p-home', 'tipo' => 'home', 'imagem' => $palco[0]['capa'] ?: null,
     'ld' => [ld_org(), ['@context' => 'https://schema.org', '@type' => 'WebSite', '@id' => SITE . '/#website', 'url' => SITE . '/', 'name' => 'SíndicoLab', 'inLanguage' => 'pt-BR',
         'potentialAction' => ['@type' => 'SearchAction', 'target' => SITE . '/portal/busca?q={q}', 'query-input' => 'required name=q']]],
 ]);
